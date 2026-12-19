@@ -33,6 +33,27 @@ LEVEL = {"beginner": "beginner", "intermed": "intermediate", "expert_zero": "exp
 CONFIG = {"nf": {"beginner": "cfg_v17_nf_beginner.json", "intermediate": "cfg_v17_nf_intermediate.json", "expert": "cfg_v17_nf_expert.json"},
           "f":  {"beginner": "cfg_v17_f_beginner.json",  "intermediate": "cfg_v17_f_intermediate.json",  "expert": "cfg_v17_f_expert.json"}}
 
+def check_native_planner(names, mode, allow_missing=False):
+    """Refuse to silently benchmark the planner-disabled fallback by accident."""
+    needed = False
+    for name in names:
+        params = json.loads((V17 / CONFIG[mode][LEVEL[name]]).read_text(encoding="utf-8"))
+        needed = needed or bool(params.get("anytime_dp") or params.get("endgame_dp"))
+    if not needed:
+        return
+    import v15_native
+    if v15_native.available():
+        print("NATIVE_PLANNER available", flush=True)
+        return
+    detail = v15_native.load_error() or "unknown load error"
+    message = ("native planner unavailable: " + detail + ". Need "
+               "native/target/release/sweep_core.dll (see FREEZE_v17.json); "
+               "pass --allow-fallback-without-planner only for a deliberate ablation.")
+    if allow_missing:
+        print("WARNING " + message, flush=True)
+    else:
+        raise SystemExit(message)
+
 def load_text_corpus(p):
     arr = []
     for i, line in enumerate(Path(p).read_text(encoding="utf-8").splitlines()):
@@ -134,8 +155,11 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--mode", default="nf")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--allow-fallback-without-planner", action="store_true",
+                    help="Allow a knowingly planner-disabled ablation when sweep_core.dll is missing")
     a = ap.parse_args()
     names = a.corpus.split(",")
+    check_native_planner(names, a.mode, a.allow_fallback_without_planner)
     outdir = Path(a.out) if a.out else (Path(__file__).resolve().parent / "runs")
     outdir.mkdir(parents=True, exist_ok=True)
     tasks = []

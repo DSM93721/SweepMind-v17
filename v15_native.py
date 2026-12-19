@@ -50,7 +50,7 @@ def _load():
         return _LIB
     p = next((q for q in _DLL_CANDIDATES if q.exists()), None)
     if p is None:
-        _LOAD_ERROR = "sweep_core.dll not built; run native/build.ps1"
+        _LOAD_ERROR = "sweep_core.dll missing from native/target/release and native/ (see README)"
         return None
     try:
         lib = ctypes.CDLL(str(p))

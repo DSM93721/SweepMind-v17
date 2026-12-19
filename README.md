@@ -46,7 +46,17 @@ Set-Location <本目录>
 
 # 实机 Arbiter 播放（需本机运行 Minesweeper Arbiter 0.52.3，窗口类 TMain）
 & $py v17_player.py --run-dir live_out --config cfg_v17_nf_expert.json --plan "expert:20"
+
+# 先检查 Rust anytime 规划器 DLL 是否真的可用
+& $py bench\verify_v17_runtime.py
 ```
+
+> **复现前置条件（2026-12-20 复核发现）：** 快照必须包含
+> `native/target/release/sweep_core.dll`（420,911 字节；`FREEZE_v17.json` 中 SHA-256 为
+> `4f6b77325bb4fde835450aa657864d8fadae0f024a4983e5e39a19f648d11c24`）。
+> 公开快照 7003cb4 缺此文件时，`v15_native.available()` 为 False，规划器会静默回退；
+> 现在 `bench.py` 会在开跑前报错，只有显式传入
+> `--allow-fallback-without-planner` 才会允许该消融运行。
 
 ## 能力边界（诚实声明）
 
