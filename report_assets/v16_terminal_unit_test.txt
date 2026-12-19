@@ -1,0 +1,8 @@
+good opened 216 red (3212, 108)
+bad opened 255 red (1753, 207)
+transient_result loss dt 0.054 {'result': 'loss', 'elapsed_s': 0.05394379998324439, 'polls': 1, 'redmax': 207, 'red_total': 3212, 'opened': 216}
+win_result win dt 0.233 {'result': 'win', 'elapsed_s': 0.12826990001485683, 'polls': 11, 'redmax': 108, 'red_total': 3212, 'opened': 216}
+short opened 215
+short_result continue dt 0.21 {'result': 'continue', 'elapsed_s': 0.12060200000996701, 'polls': 15, 'redmax': 108, 'red_total': 3212, 'opened': 215}
+
+PASS

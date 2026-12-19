@@ -1,0 +1,145 @@
+{
+  "schema": "v16_virtual_ablation/1",
+  "seeds": [
+    250000,
+    250199
+  ],
+  "level": "expert",
+  "n": 200,
+  "note": "Fresh development seeds, not the V15 holdout 230000-230399. Different wall-clock may flip a few decisions; this is screening evidence, not a live claim.",
+  "baseline": {
+    "wins": 80,
+    "n": 200,
+    "winrate_pct": 40.0,
+    "ci95": [
+      33.46,
+      46.92
+    ],
+    "planner_calls": 119,
+    "planner_exact": 99,
+    "planner_budget": 20,
+    "planner_time_s": 13.834,
+    "elapsed_s": 111.33,
+    "fallback": 18,
+    "guesses": 709
+  },
+  "arms": {
+    "v15_baseline_anytime": {
+      "description": "cfg copied from v15 expert default",
+      "wins": 80,
+      "n": 200,
+      "winrate_pct": 40.0,
+      "ci95": [
+        33.46,
+        46.92
+      ],
+      "delta_wins_vs_base": 0,
+      "delta_pp_vs_base": 0.0,
+      "paired_base_only_wins": 0,
+      "paired_arm_only_wins": 0,
+      "mcnemar_exact_p": 1.0,
+      "planner_calls": 119,
+      "planner_exact": 99,
+      "planner_budget": 20,
+      "planner_time_s": 13.834,
+      "elapsed_s": 111.33,
+      "fallback": 18,
+      "guesses": 709,
+      "file": "dev200_base.json"
+    },
+    "no_anytime_plan": {
+      "description": "anytime_dp=false (control; shows V15 planner contribution)",
+      "wins": 72,
+      "n": 200,
+      "winrate_pct": 36.0,
+      "ci95": [
+        29.67,
+        42.86
+      ],
+      "delta_wins_vs_base": -8,
+      "delta_pp_vs_base": -4.0,
+      "paired_base_only_wins": 16,
+      "paired_arm_only_wins": 8,
+      "mcnemar_exact_p": 0.1516,
+      "planner_calls": 0,
+      "planner_exact": 0,
+      "planner_budget": 0,
+      "planner_time_s": 0.0,
+      "elapsed_s": 85.41,
+      "fallback": 14,
+      "guesses": 700,
+      "file": "dev200_noany.json"
+    },
+    "anytime_time1_nodes200k": {
+      "description": "doubled anytime time/node budget",
+      "wins": 77,
+      "n": 200,
+      "winrate_pct": 38.5,
+      "ci95": [
+        32.03,
+        45.4
+      ],
+      "delta_wins_vs_base": -3,
+      "delta_pp_vs_base": -1.5,
+      "paired_base_only_wins": 3,
+      "paired_arm_only_wins": 0,
+      "mcnemar_exact_p": 0.25,
+      "planner_calls": 118,
+      "planner_exact": 104,
+      "planner_budget": 14,
+      "planner_time_s": 20.999,
+      "elapsed_s": 92.38,
+      "fallback": 13,
+      "guesses": 699,
+      "file": "dev200_t1.json"
+    },
+    "exact_only_commit": {
+      "description": "reject budget-stopped incumbent",
+      "wins": 79,
+      "n": 200,
+      "winrate_pct": 39.5,
+      "ci95": [
+        32.98,
+        46.41
+      ],
+      "delta_wins_vs_base": -1,
+      "delta_pp_vs_base": -0.5,
+      "paired_base_only_wins": 3,
+      "paired_arm_only_wins": 2,
+      "mcnemar_exact_p": 1.0,
+      "planner_calls": 95,
+      "planner_exact": 95,
+      "planner_budget": 0,
+      "planner_time_s": 2.772,
+      "elapsed_s": 110.85,
+      "fallback": 16,
+      "guesses": 698,
+      "file": "dev200_commitonly.json"
+    },
+    "cap16384_time1_nodes200k": {
+      "description": "larger exact-world cap + doubled budget",
+      "wins": 79,
+      "n": 200,
+      "winrate_pct": 39.5,
+      "ci95": [
+        32.98,
+        46.41
+      ],
+      "delta_wins_vs_base": -1,
+      "delta_pp_vs_base": -0.5,
+      "paired_base_only_wins": 2,
+      "paired_arm_only_wins": 1,
+      "mcnemar_exact_p": 1.0,
+      "planner_calls": 119,
+      "planner_exact": 104,
+      "planner_budget": 15,
+      "planner_time_s": 21.847,
+      "elapsed_s": 91.73,
+      "fallback": 12,
+      "guesses": 701,
+      "file": "dev200_cap16_t1.json"
+    }
+  },
+  "decision": "No tested budget/world-cap/commit change beat the V15 baseline on these 200 fresh seeds; V16 keeps the V15 solver settings and adds only the terminal-confirmation reliability gate. The terminal gate is invisible to the virtual engine (no visual terminal race there).",
+  "interpretation": "v15 anytime vs no-anytime: +8 wins on these seeds (+4.0pp, descriptive); this supports retaining the V15 planner. Candidate changes: 77-79 wins vs 80 baseline, so no basis to adopt."
+}

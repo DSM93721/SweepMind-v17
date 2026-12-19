@@ -1,0 +1,33 @@
+{
+ "level": "expert",
+ "mode": "baseline",
+ "time_budget": 1.0,
+ "opening": "arbiter",
+ "first": [
+  1,
+  1
+ ],
+ "quiet_s": 0.09,
+ "fallback_paths": [
+  "sweepnet_v3_weights.npz"
+ ],
+ "policy": "tie_zdeg",
+ "fallback_policy": "calibrated",
+ "cloud_n": 64,
+ "intuition_window": 0.0,
+ "intuition_beta": 0.0,
+ "field_sweep_weight": 1.0,
+ "bp_iters": 30,
+ "intuition_paths": [
+  "sweepnet_v2a_weights.npz",
+  "sweepnet_v2_weights.npz"
+ ],
+ "live_cloud_n": 0,
+ "obvious_mine_threshold": 0.9,
+ "obvious_safe_threshold": 0.01,
+ "calibrator_path": "v12_1_calibrator.npz",
+ "extended_budget": 8.0,
+ "fast_accept_p": 0.1,
+ "fast_accept_high_p": 0.25,
+ "fast_accept_gap": 0.1
+}

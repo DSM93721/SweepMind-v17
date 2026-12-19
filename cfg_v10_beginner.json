@@ -1,0 +1,1 @@
+{"level": "beginner", "mode": "baseline", "time_budget": 5, "opening": "arbiter", "first": [0, 0], "quiet_s": 0.09, "fallback_paths": ["sweepnet_v3_weights.npz"]}

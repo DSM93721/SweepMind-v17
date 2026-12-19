@@ -1,0 +1,223 @@
+"""SweepMind v12 Arbiter player: bounded exact belief + latent Schrodinger-cloud intuition.
+
+Integrity boundary unchanged: pixels from the real window, real Win32 left-button mouse
+events, keyboard only for level/F2.  No memory reads, flags or chords.  On a short exact
+timeout the player immediately samples hallucinated ghost boards from a fast probability
+field and picks a candidate using the cloud (no 16 s stall).
+"""
+import ctypes,time,json,os,sys,argparse,traceback
+from pathlib import Path
+ctypes.windll.shcore.SetProcessDpiAwareness(2)
+import win32gui,win32con,win32api,win32process
+import numpy as np
+from PIL import Image
+from v6_vision import FastBoard,FastScreen,find_arbiter,classify_board,exploded_board,X0,Y0,PITCH
+from v5_engine import LEVELS,FIRST,order_safe
+from v11_policy import choose_guess_v11
+from v11_belief import ExactBelief
+from v12_latent import make_cloud,select_intuition,LatentCloud,cloud_seed
+from v9_engine import get_nets
+import sweep_solver as ss
+from exact_budget import exact_mine_probs
+HERE=Path(__file__).resolve().parent
+def now(): return time.time()
+def iso(t=None): return time.strftime('%Y-%m-%dT%H:%M:%S%z',time.localtime(t if t is not None else now()))
+
+class ArbiterIO:
+    def __init__(self):
+        self.h=find_arbiter(); self.board=FastBoard(self.h); self.full=FastScreen(self.h)
+        rc=win32gui.GetWindowRect(self.h); self.origin=(rc[0]+30,rc[1]+136)
+    def front(self):
+        win32gui.ShowWindow(self.h,win32con.SW_RESTORE)
+        win32gui.SetWindowPos(self.h,win32con.HWND_TOPMOST,0,0,0,0,win32con.SWP_NOMOVE|win32con.SWP_NOSIZE)
+        ctypes.windll.user32.SetForegroundWindow(self.h); time.sleep(.06)
+        rc=win32gui.GetWindowRect(self.h); self.origin=(rc[0]+30,rc[1]+136); return rc
+    def full_img(self):
+        a=self.full.grab(); return Image.fromarray(np.ascontiguousarray(a),'RGB')
+    def press(self,vk):
+        win32api.keybd_event(vk,0,0,0); time.sleep(.012); win32api.keybd_event(vk,0,win32con.KEYEVENTF_KEYUP,0); time.sleep(.02)
+    def dismiss_popups(self):
+        pid=win32process.GetWindowThreadProcessId(self.h)[1]; pop=[]
+        win32gui.EnumWindows(lambda w,p: (pop.append(w) if win32gui.IsWindowVisible(w) and win32process.GetWindowThreadProcessId(w)[1]==pid and win32gui.GetClassName(w)=='Tlhs_gain' else None) or True,None)
+        for w in pop:
+            kids=[]; win32gui.EnumChildWindows(w,lambda ch,p: kids.append(ch) or True,None)
+            btns=[ch for ch in kids if win32gui.GetClassName(ch)=='Button' and win32gui.GetWindowText(ch).replace('&','').strip().upper()=='OK']
+            if btns: win32gui.SendMessage(btns[0],0x00F5,0,0)
+            else: win32gui.PostMessage(w,0x0010,0,0)
+            time.sleep(.01)
+        if pop:
+            time.sleep(.02); win32gui.EnableWindow(self.h,True); self.front()
+        return len(pop)
+    def click_cell(self,r,c):
+        x=self.origin[0]+20*c; y=self.origin[1]+20*r
+        win32api.SetCursorPos((x,y)); win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN,0,0,0,0); win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP,0,0,0,0)
+    def wait_fresh(self,level,timeout=2.0):
+        rows,cols,mines=LEVELS[level]; self.board.set_shape(rows,cols); end=time.monotonic()+timeout; last=None
+        while time.monotonic()<end:
+            im=self.board.grab(); g=classify_board(im,rows,cols); last=g
+            if int((g==-2).sum())==rows*cols and int((g>=0).sum())==0: return im,g
+        raise RuntimeError('board not fresh for '+level+' hidden='+str(None if last is None else int((last==-2).sum())))
+    def switch(self,level):
+        rows,cols,mines=LEVELS[level]; self.board.set_shape(rows,cols); self.dismiss_popups(); self.front(); code={'beginner':'1','intermediate':'2','expert':'3'}[level]; self.press(ord(code)); return self.wait_fresh(level)
+    def new(self,level):
+        self.dismiss_popups(); self.front(); self.press(win32con.VK_F2); return self.wait_fresh(level)
+
+class Runner:
+    def __init__(self,run_dir,params,plan):
+        self.io=ArbiterIO(); self.dir=Path(run_dir); (self.dir/'games').mkdir(parents=True,exist_ok=True); self.params=params; self.plan=plan
+        self.events=open(self.dir/'events.jsonl','a',encoding='utf-8'); self.results=[]; self.run_start=None; self.run_end=None; self.game_seq=0; self.level_seq={}
+        self.quiet_s=float(params.get('quiet_s',0.18))
+        self.solve_budget=float(params.get('time_budget',1.5))
+    def ev(self,typ,**kw):
+        rec={'epoch':now(),'mono':time.perf_counter(),'type':typ}; rec.update(kw); rec['iso']=iso(rec['epoch']); self.events.write(json.dumps(rec,ensure_ascii=False)+'\n'); self.events.flush()
+    def write_status(self,state='playing'):
+        o={'state':state,'run_start_iso':iso(self.run_start) if self.run_start else None,'run_end_iso':iso(self.run_end) if self.run_end else None,'elapsed_s':round((self.run_end or now())-self.run_start,2) if self.run_start else 0,'params':self.params,'quiet_s':self.quiet_s,'results':self.results}
+        tmp=self.dir/'status.tmp'; tmp.write_text(json.dumps(o,ensure_ascii=False,indent=2),encoding='utf-8'); os.replace(tmp,self.dir/'status.json')
+    def wait_change(self,prev,timeout):
+        """v7: same stable-frame gate, but skip classification while raw frame bytes are unchanged."""
+        rows=self.rows; cols=self.cols; target_safe=self.target_safe; end=time.perf_counter()+timeout
+        arr=None; g2=None; first_change=None; last=None; first_target=None; last_raw=None
+        while time.perf_counter()<end:
+            arr=self.io.board.grab(); raw=arr.tobytes(); t=time.perf_counter()
+            if raw!=last_raw:
+                last_raw=raw; g2=classify_board(arr,rows,cols)
+                if first_change is None:
+                    if not np.array_equal(g2,prev):
+                        first_change=t; last=g2
+                        if int((g2>=0).sum())>=target_safe: first_target=t
+                else:
+                    if int((g2>=0).sum())>=target_safe and first_target is None: first_target=t
+                    if np.array_equal(g2,last) and t-first_change>=self.quiet_s:
+                        return arr,g2,{'first_change':first_change,'accept':t,'first_target':first_target}
+                    if not np.array_equal(g2,last): last=g2
+            elif first_change is not None and t-first_change>=self.quiet_s and np.array_equal(g2,last):
+                return arr,g2,{'first_change':first_change,'accept':t,'first_target':first_target}
+            time.sleep(0.0004)
+        return arr,g2,{'first_change':first_change,'accept':time.perf_counter(),'first_target':first_target}
+    def recover_contradiction(self):
+        """A fast capture can land on a repeating transient frame of a victory animation.
+        Re-read until the board is logically consistent again or is a completed win."""
+        end=time.perf_counter()+3.0; last=None
+        while time.perf_counter()<end:
+            time.sleep(.05); last=self.io.board.grab(); gg=classify_board(last,self.rows,self.cols)
+            if int((gg>=0).sum())>=self.target_safe: return 'win',gg
+            s,p,c=ss.logic_state(gg)
+            if not isinstance(c,str): return 'normal',gg
+        return None,(last if last is not None else g)
+    def play_level(self,level,target):
+        rows,cols,mines=LEVELS[level]; target_safe=rows*cols-mines; ss.set_spec(rows,cols,mines); self.level=level; self.rows=rows; self.cols=cols; self.mines=mines; self.target_safe=target_safe
+        self.io.switch(level); self.ev('level_start',level=level,target_games=target,rows=rows,cols=cols,mines=mines)
+        for k in range(1,target+1):
+            arr,g=self.io.wait_fresh(level); self.level_seq[level]=self.level_seq.get(level,0)+1; self.game_seq+=1; idx=self.level_seq[level]
+            self.ev('game_start',game=self.game_seq,level=level,level_index=idx,rows=rows,cols=cols,mines=mines,rect=win32gui.GetWindowRect(self.io.h))
+            gs=time.perf_counter(); actions=[]; risky=0; fallback=0; intuition=0; safe_clicks=0; result=None; err=None; first_target_t=None
+            r0,c0=self.params.get('first',FIRST[level]); r0,c0=int(r0),int(c0)
+            self.io.front(); tk=time.perf_counter(); self.io.click_cell(r0,c0); click_dt=time.perf_counter()-tk
+            arr2,g2,wc=self.wait_change(g,timeout=.8)
+            act={'kind':'opening','cells':[[r0,c0]],'clicks':1,'click_s':round(click_dt,5),'wait_s':round(wc['accept']-tk,5)}; actions.append(act); self.ev('action',game=self.game_seq,**act)
+            if wc.get('first_target') is not None: first_target_t=wc['first_target']
+            if (arr2 is None) or np.array_equal(g2,g): result='error'; err='opening no change'; g=g2 if g2 is not None else g
+            else: g=g2
+            while result is None:
+                opened=int((g>=0).sum()); hidden=int((g==-2).sum())
+                if opened>=target_safe: result='win'; break
+                safe,proven,cons=ss.logic_state(g)
+                if isinstance(cons,str):
+                    self.ev('transient_recovery',game=self.game_seq,opened=int((g>=0).sum()))
+                    st,gg=self.recover_contradiction()
+                    if st=='win': result='win'; first_target_t=first_target_t or time.perf_counter(); g=gg; break
+                    if st=='normal': g=gg; continue
+                    result='error'; err='logic contradiction'; break
+                if safe:
+                    cells=order_safe(safe,g); a=len(cells); safe_clicks+=a; tk=time.perf_counter()
+                    for rr,cc in cells: self.io.click_cell(rr,cc)
+                    click_dt=time.perf_counter()-tk
+                    arr2,g2,wc=self.wait_change(g,timeout=.8+.02*a)
+                    if wc.get('first_target') is not None and first_target_t is None: first_target_t=wc['first_target']
+                    act={'kind':'logic_wave','clicks':a,'click_s':round(click_dt,5),'wait_s':round(wc['accept']-tk,5)}; actions.append(act); self.ev('action',game=self.game_seq,**act)
+                    if arr2 is None or np.array_equal(g2,g): result='error'; err='logic wave no board change'; g=g2 if g2 is not None else g; break
+                    if self.io.dismiss_popups():
+                        time.sleep(.02); self.io.front(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                    wt=time.perf_counter()+3.0
+                    while int((g2>=0).sum())<target_safe and int((g2>=0).sum())<opened and time.perf_counter()<wt:
+                        time.sleep(.02); self.io.dismiss_popups(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                    g=g2; continue
+                cs=ss.candidates(g,proven)
+                if not cs:
+                    if opened>=target_safe: result='win'
+                    else: result='error'; err='no candidates and not won'
+                    break
+                st=time.perf_counter(); nodes=-1; probs=None; belief=None
+                try:
+                    belief=ExactBelief(g,proven,limit=400000,deadline=time.monotonic()+self.solve_budget)
+                    probs=belief.probs; nodes=belief.nodes
+                except Exception as ex: probs=None; belief=None
+                solve_s=time.perf_counter()-st
+                cloud_n=0; cloud_source=''; eligible=0
+                if probs is None:
+                    intuition+=1; pt=time.perf_counter(); cloud,qmap,cloud_source=make_cloud(g,proven,cs,self.params,belief=None); pcell,pest,neligible=select_intuition(g,qmap,cloud,self.params); policy_s=time.perf_counter()-pt; rr,cc=pcell; pmin=float(pest); pchosen=float(pest); source='latent_intuition'; cells=[(rr,cc)]; zeroflag=False; cloud_n=cloud.n; eligible=int(neligible)
+                else:
+                    pmin=min(probs[q] for q in cs)
+                    if pmin<=1e-9:
+                        cells=[(a,b) for a,b in cs if probs[a,b]<=1e-9]; rr,cc=cells[0]; source='exact_safe_wave'; zeroflag=True; policy_s=0.0; pchosen=0.0
+                    else:
+                        pt=time.perf_counter(); q,pmin=choose_guess_v11(g,probs,self.params,belief=belief); policy_s=time.perf_counter()-pt
+                        rr,cc=q; source='guess'; cells=[(rr,cc)]; zeroflag=False; pchosen=float(probs[q])
+                        # Materialise the Schrodinger cloud from exact posterior particles (audit/diagnostics).
+                        if self.params.get('live_cloud_n',0):
+                            try:
+                                cc2=LatentCloud(g,cs,belief=belief,n=int(self.params.get('live_cloud_n',32)),seed=cloud_seed(g)); cloud_n=cc2.n; cloud_source='exact_posterior_particles'
+                            except Exception: cloud_n=0; cloud_source=''
+                if not zeroflag: risky+=1
+                tk=time.perf_counter()
+                for a,b in cells: self.io.click_cell(a,b)
+                click_dt=time.perf_counter()-tk
+                arr2,g2,wc=self.wait_change(g,timeout=.8+.02*len(cells))
+                if wc.get('first_target') is not None and first_target_t is None: first_target_t=wc['first_target']
+                act={'kind':source,'cells':[[int(a),int(b)] for a,b in cells],'clicks':len(cells),'chosen':[int(rr),int(cc)],'pmin':float(pmin),'pchosen':float(pchosen),'nodes':int(nodes),'solve_s':round(solve_s,5),'policy_s':round(policy_s,5),'cloud_n':int(cloud_n),'cloud_source':cloud_source,'eligible':int(eligible),'click_s':round(click_dt,5),'wait_s':round(wc['accept']-tk,5)}; actions.append(act); self.ev('action',game=self.game_seq,**act)
+                if arr2 is None: result='error'; err='no frame after action'; break
+                if self.io.dismiss_popups():
+                    time.sleep(.02); self.io.front(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                exp,redn=exploded_board(arr2,rr,cc)
+                if exp: result='loss'; break
+                opened2=int((g2>=0).sum())
+                if opened2>=target_safe: result='win'; break
+                rec_end=time.perf_counter()+5.0
+                while g2[rr,cc]<0 and not exploded_board(arr2,rr,cc)[0] and int((g2>=0).sum())<target_safe and time.perf_counter()<rec_end:
+                    time.sleep(.02); self.io.dismiss_popups(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                exp,redn=exploded_board(arr2,rr,cc)
+                if exp: result='loss'; break
+                if int((g2>=0).sum())>=target_safe: result='win'; break
+                if g2[rr,cc]<0:
+                    if np.array_equal(g2,g):
+                        self.io.click_cell(rr,cc); arr2,g2,wc=self.wait_change(g,timeout=1.2); time.sleep(.03); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                        exp,redn=exploded_board(arr2,rr,cc)
+                        if exp: result='loss'; break
+                        if int((g2>=0).sum())>=target_safe: result='win'; break
+                    if g2[rr,cc]<0: result='error'; err='clicked cell did not open'; break
+                g=g2
+            dur=time.perf_counter()-gs
+            shot=self.dir/'games'/f'{level}_{idx:02d}_{result}.png'
+            try: self.io.full_img().save(shot)
+            except Exception: self.io.front(); self.io.full_img().save(shot)
+            popped=self.io.dismiss_popups()
+            if popped:
+                time.sleep(.02); self.io.front(); self.io.full_img().save(shot); arrc=self.io.board.grab(); g=classify_board(arrc,rows,cols)
+            ft=round(first_target_t-gs,3) if (result=='win' and first_target_t) else None
+            rec={'game':self.game_seq,'level':level,'level_index':idx,'result':result,'duration_s':round(dur,3),'duration_first_target_s':ft,'actions':len(actions),'risky':risky,'fallback':fallback,'intuition':intuition,'safe_clicks':safe_clicks,'error':err,'screenshot':str(shot.relative_to(self.dir)).replace('\\','/'),'final_opened':int((g>=0).sum()) if g is not None else None}; self.results.append(rec); self.ev('game_end',**rec); self.write_status(); print('RESULT',level,idx,result,'dur',round(dur,3),'first',ft,'actions',len(actions),'risky',risky,'intuition',intuition,'err',err,flush=True)
+            if result not in ('win','loss'): self.ev('fatal',msg=err); raise RuntimeError(str(err))
+            if k<target: self.io.new(level)
+        self.ev('level_end',level=level,target_games=target,wins=sum(1 for r in self.results if r['level']==level and r['result']=='win'))
+    def run(self):
+        self.run_start=now(); self.write_status('starting'); self.ev('run_start',params=self.params,plan=self.plan,start_iso=iso(self.run_start)); print('RUN START',iso(),flush=True)
+        try:
+            for level,target in self.plan: self.play_level(level,target)
+            self.run_end=now(); self.ev('run_end',elapsed_s=round(self.run_end-self.run_start,2)); self.write_status('finished'); print('RUN END',iso(),round(self.run_end-self.run_start,1),flush=True)
+        except Exception as ex:
+            self.run_end=now(); self.ev('fatal',msg=str(ex),trace=traceback.format_exc()); self.write_status('error'); raise
+        finally: self.events.close()
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(); ap.add_argument('--run-dir',required=True); ap.add_argument('--config',required=True); ap.add_argument('--plan',default='beginner:10'); a=ap.parse_args()
+    params=json.load(open(a.config,encoding='utf-8')); plan=[(p.split(':')[0],int(p.split(':')[1])) for p in a.plan.split(',')]
+    r=Runner(a.run_dir,params,plan); r.run()

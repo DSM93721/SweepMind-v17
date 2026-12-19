@@ -1,0 +1,14 @@
+SweepMind V16 LIVE AUDIT
+schema v16_live_metrics/1
+PASS all structural/screenshot checks
+
+nf beginner: 26/30 = 86.67% CI [70.32, 94.69] | terminal_confirmed_losses=0 | screenshot_mismatches=0
+nf intermediate: 18/30 = 60.00% CI [42.32, 75.41] | terminal_confirmed_losses=2 | screenshot_mismatches=0
+nf expert: 18/30 = 60.00% CI [42.32, 75.41] | terminal_confirmed_losses=0 | screenshot_mismatches=0
+f beginner: 23/30 = 76.67% CI [59.07, 88.21] | terminal_confirmed_losses=1 | screenshot_mismatches=0
+f intermediate: 26/30 = 86.67% CI [70.32, 94.69] | terminal_confirmed_losses=0 | screenshot_mismatches=0
+f expert: 13/30 = 43.33% CI [27.38, 60.8] | terminal_confirmed_losses=0 | screenshot_mismatches=0
+
+OVERALL 124/180 = 68.89% CI [61.79, 75.2]
+terminal-confirmed losses (would have been false wins under V15 fast gate): 3
+screenshot mismatches: 0 / 180

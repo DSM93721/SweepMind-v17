@@ -1,0 +1,19 @@
+{
+  "cfg_v11_expert.json": "6f776b8bade9698019a3ea0e11b27a68dec7df8c7a5fc5114c61335f756facbd",
+  "cfg_v11_blind1.json": "503ec128019df52c79aef23e89c46c312b84c3e13e48e23ea3cca7a9b84ada42",
+  "sweepnet_v3_weights.npz": "734d565f06e37fc7cdfda927b9aa3df9fde64ad883f3bbed2d5320007251b88b",
+  "v11_player.py": "92dc956dc217a7bae8355e3edbabe87a7f36e9527dc8c92e9438e424587e2161",
+  "v11_policy.py": "74c56bed3b2d846886c2f6bc5558cc1f90341915aa6985a82d6367295694658f",
+  "v11_belief.py": "01e9c79bc1cc1256c6294fa5f8a55943fe04829126d1324926b8fe06cd4e6d53",
+  "v11_engine.py": "b41ff7bbf4f4812d18d59ecb5de6f06915c3b659fb60cddf8dd6f4b9b2800b38",
+  "v11_eval_b.py": "9efa46fa04a1d1d010df80aa2e8cef7ac26cafbe44f33c2f073eb4e384f7f992",
+  "v9_engine.py": "681a524d66feb7bd14bf0749b2d2daaebfb45bb391db7a92f75e78d94c74bf2b",
+  "v6_engine.py": "e814c61024e80865a6b00cc98f02c5cefec0f30e3de10f00155b01066aaae6cf",
+  "v5_engine.py": "037d7b337cd2ae7966fc0155b0aa35ad9e23940721485ae9233b501198074591",
+  "v6_vision.py": "e20a813da0b198631f61dba71c575350232d9d5bbd74ca7298ee52145f52f17b",
+  "sweep_solver.py": "38a9009610e71649441110255ef7c14070ea62df8788ed35ac1d45140464b32d",
+  "exact_budget.py": "aafa977c367c617d987ae3b770c53b111711e4ca0561e2492c197825d78d1f74",
+  "sweepnet_v3.py": "ad7f2c66161c354f65c07cd0caa89f09621c12ea0739517615dc042ae0c42f02",
+  "frozen_utc": "2026-12-17T06:28:05.661965Z",
+  "note": "frozen after 40 real blind expert games (R1 6/20, R2 8/20; one 8s fallback in R2); exam time_budget raised 8->16s to reduce fallback, policy tie_zdeg unchanged."
+}

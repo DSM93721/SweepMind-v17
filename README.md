@@ -1,0 +1,58 @@
+# SweepMind —— 扫雷 AI 求解器（V17，冻结交付版）
+
+一个在 **Minesweeper Arbiter 0.52.3** 上做过真机验证的扫雷自动求解器。
+它不是单一神经网络，而是 **精确约束推理 + 精确后验概率 + Rust anytime-POMDP 残局规划 + 小 MLP 兜底** 的混合求解系统。
+
+## 一句话结论
+
+- 本机固定语料基准（1000 盘，同盘配对）：**expert_safe 356/1000（35.6%）**、expert_zero 51.0%；
+  初级 ~97.5%、中级 ~88.1%、无猜题集（easy/hard_ng）100%。
+- 与公开强开源求解器同档：本机实测 asciibits 34.0%、DavidNHill 38.3%（同 expert_safe 语料），
+  本机 35.6% 位于两者之间。
+- 更深入的“学习型”尝试（V18 移植、V19 深度-1 精确值、V20 权重自适应、V21 蒙特卡洛深值、
+  V22 LLM 教师）**全部未能超越该基线**；反事实审计表明可学习的剩余空间约 +1.4pp。
+
+## 目录结构
+
+```
+.
+├─ v17_engine.py / v17_policy.py / v17_eval.py / v17_player.py / v17_web_worker.py  # V17 入口
+├─ sweep_solver.py                    # 单点规则 + 子集消去 + 全局雷数闭包（逻辑层）
+├─ v11_belief.py                      # ExactBelief 精确后验（信念层）
+├─ v14_policy.py / v14_endgame.py     # 小世界精确 POMDP 残局
+├─ v15_planner.py / v15_native.py     # Rust anytime belief-space planner（决策层）
+├─ v12_1_calibrator.py / v12_3_calibrator.py / sweepnet_v3.py  # 概率校准 / 兜底网络
+├─ v5_engine.py / v6_vision.py / arb_vision.py / arbiter_player.py  # 感知层 + Arbiter 实机驱动
+├─ native/                            # Rust 枚举核心（sweep_enum.dll）
+├─ bench/bench.py + bench/corpus/     # 自包含离线固定棋盘基准
+├─ cfg_v17_nf_*.json / cfg_v17_f_*.json
+├─ reports/                           # 各版本研发报告（开发过程）
+└─ experiments/                       # v18–v22 实验代码（已证伪路线，供复现）
+```
+
+## 快速运行
+
+```powershell
+$py = '<python3.12 with numpy/pillow>'
+Set-Location <本目录>
+
+# 离线固定棋盘基准（自包含，可迁移）
+& $py bench\bench.py --corpus expert_zero  --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_safe  --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_easy  --boards 1000 --workers 4 --mode nf
+
+# 无头虚拟评测
+& $py v17_eval.py --config cfg_v17_nf_expert.json --seeds 230000 230200 --workers 8 --out out.json
+
+# 实机 Arbiter 播放（需本机运行 Minesweeper Arbiter 0.52.3，窗口类 TMain）
+& $py v17_player.py --run-dir live_out --config cfg_v17_nf_expert.json --plan "expert:20"
+```
+
+## 能力边界（诚实声明）
+
+- 仅支持标准 8 邻域矩形扫雷（≤512 格，8×8 / 16×16 / 16×30 及自定义小盘）。
+- >8192 world 的状态不做精确最优，退回贪心 pmin + 校准 MLP；专家盘约 79% 猜点在此范围。
+- 专家级大 denom 猜点仍是瓶颈；深度≥2 的精确价值在本机算力下不可行。
+- 剩余可学 headroom ≈ +1.4pp（14 个结构化平局盘），其余负局多为信息论上的 50/50。
+
+详见 reports/ 目录内各 REPORT_*.md。

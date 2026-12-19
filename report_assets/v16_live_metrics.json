@@ -1,0 +1,572 @@
+{
+  "schema": "v16_live_metrics/1",
+  "modes": {
+    "nf": {
+      "levels": {
+        "beginner": {
+          "run": "official_v16_nf_beginner",
+          "state": "finished",
+          "n": 30,
+          "wins": 26,
+          "losses": 4,
+          "recorded_wins": 26,
+          "corrected_wins": 26,
+          "false_win_records": 0,
+          "winrate": 86.67,
+          "ci95": [
+            70.32,
+            94.69
+          ],
+          "duration_mean_win_s": 1.852,
+          "duration_median_win_s": 1.801,
+          "duration_min_win_s": 1.326,
+          "duration_max_win_s": 2.825,
+          "first_target_mean_win_s": 1.533,
+          "first_target_median_win_s": 1.485,
+          "elapsed_s": 56.22,
+          "actions_all": 242,
+          "kinds": {
+            "opening": 30,
+            "guess": 40,
+            "logic_wave": 125,
+            "exact_safe_wave": 47
+          },
+          "risky_actions": 40,
+          "guess_actions": 40,
+          "intuition_actions": 0,
+          "fallback_actions": 0,
+          "dp_used_actions": 9,
+          "dp_games": 7,
+          "dp_above_pmin_actions": 1,
+          "flags_placed": 0,
+          "chord_actions": 0,
+          "chord_targets": 0,
+          "flag_wave_actions": 0,
+          "chord_wave_actions": 0,
+          "terminal_confirm_events": 26,
+          "terminal_confirmed_losses": 0,
+          "terminal_confirmed_loss_details": [],
+          "terminal_wait_sum_s": 6.824,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 27,
+            "win_redmax_max": 108,
+            "loss_redmax_min": 208,
+            "loss_redmax_max": 213
+          },
+          "run_start_iso": "2026-12-18T16:09:06+0800",
+          "run_end_iso": "2026-12-18T16:10:03+0800"
+        },
+        "intermediate": {
+          "run": "official_v16_nf_intermediate",
+          "state": "finished",
+          "n": 30,
+          "wins": 18,
+          "losses": 12,
+          "recorded_wins": 18,
+          "corrected_wins": 18,
+          "false_win_records": 0,
+          "winrate": 60.0,
+          "ci95": [
+            42.32,
+            75.41
+          ],
+          "duration_mean_win_s": 6.487,
+          "duration_median_win_s": 6.248,
+          "duration_min_win_s": 5.409,
+          "duration_max_win_s": 9.025,
+          "first_target_mean_win_s": 6.045,
+          "first_target_median_win_s": 5.818,
+          "elapsed_s": 155.08,
+          "actions_all": 444,
+          "kinds": {
+            "opening": 30,
+            "guess": 68,
+            "exact_safe_wave": 62,
+            "logic_wave": 284
+          },
+          "risky_actions": 68,
+          "guess_actions": 68,
+          "intuition_actions": 0,
+          "fallback_actions": 0,
+          "dp_used_actions": 9,
+          "dp_games": 7,
+          "dp_above_pmin_actions": 0,
+          "flags_placed": 0,
+          "chord_actions": 0,
+          "chord_targets": 0,
+          "flag_wave_actions": 0,
+          "chord_wave_actions": 0,
+          "terminal_confirm_events": 20,
+          "terminal_confirmed_losses": 2,
+          "terminal_confirmed_loss_details": [
+            {
+              "game": 2,
+              "redmax": 213,
+              "elapsed_s": 0.049,
+              "cause": "after_guess"
+            },
+            {
+              "game": 19,
+              "redmax": 213,
+              "elapsed_s": 0.042,
+              "cause": "after_guess"
+            }
+          ],
+          "terminal_wait_sum_s": 4.798,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 105,
+            "win_redmax_max": 111,
+            "loss_redmax_min": 207,
+            "loss_redmax_max": 213
+          },
+          "run_start_iso": "2026-12-18T16:10:55+0800",
+          "run_end_iso": "2026-12-18T16:13:30+0800"
+        },
+        "expert": {
+          "run": "official_v16_nf_expert",
+          "state": "finished",
+          "n": 30,
+          "wins": 18,
+          "losses": 12,
+          "recorded_wins": 18,
+          "corrected_wins": 18,
+          "false_win_records": 0,
+          "winrate": 60.0,
+          "ci95": [
+            42.32,
+            75.41
+          ],
+          "duration_mean_win_s": 20.088,
+          "duration_median_win_s": 20.169,
+          "duration_min_win_s": 13.077,
+          "duration_max_win_s": 25.248,
+          "first_target_mean_win_s": 19.486,
+          "first_target_median_win_s": 19.605,
+          "elapsed_s": 428.0,
+          "actions_all": 973,
+          "kinds": {
+            "opening": 30,
+            "logic_wave": 712,
+            "exact_safe_wave": 148,
+            "guess": 83
+          },
+          "risky_actions": 83,
+          "guess_actions": 83,
+          "intuition_actions": 0,
+          "fallback_actions": 0,
+          "dp_used_actions": 16,
+          "dp_games": 10,
+          "dp_above_pmin_actions": 1,
+          "flags_placed": 0,
+          "chord_actions": 0,
+          "chord_targets": 0,
+          "flag_wave_actions": 0,
+          "chord_wave_actions": 0,
+          "terminal_confirm_events": 18,
+          "terminal_confirmed_losses": 0,
+          "terminal_confirmed_loss_details": [],
+          "terminal_wait_sum_s": 4.864,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 108,
+            "win_redmax_max": 111,
+            "loss_redmax_min": 208,
+            "loss_redmax_max": 227
+          },
+          "run_start_iso": "2026-12-18T16:14:08+0800",
+          "run_end_iso": "2026-12-18T16:21:16+0800"
+        }
+      },
+      "total": {
+        "wins": 62,
+        "n": 90,
+        "winrate": 68.89,
+        "ci95": [
+          58.72,
+          77.51
+        ],
+        "terminal_confirmed_losses": 2
+      }
+    },
+    "f": {
+      "levels": {
+        "beginner": {
+          "run": "official_v16_f_beginner",
+          "state": "finished",
+          "n": 30,
+          "wins": 23,
+          "losses": 7,
+          "recorded_wins": 23,
+          "corrected_wins": 23,
+          "false_win_records": 0,
+          "winrate": 76.67,
+          "ci95": [
+            59.07,
+            88.21
+          ],
+          "duration_mean_win_s": 1.942,
+          "duration_median_win_s": 1.831,
+          "duration_min_win_s": 1.182,
+          "duration_max_win_s": 3.834,
+          "first_target_mean_win_s": 1.632,
+          "first_target_median_win_s": 1.529,
+          "elapsed_s": 58.17,
+          "actions_all": 340,
+          "kinds": {
+            "opening": 30,
+            "exact_safe_wave": 37,
+            "flag_wave": 108,
+            "chord_wave": 122,
+            "guess": 42,
+            "logic_wave": 1
+          },
+          "risky_actions": 42,
+          "guess_actions": 42,
+          "intuition_actions": 0,
+          "fallback_actions": 0,
+          "dp_used_actions": 10,
+          "dp_games": 8,
+          "dp_above_pmin_actions": 1,
+          "flags_placed": 255,
+          "chord_actions": 400,
+          "chord_targets": 676,
+          "flag_wave_actions": 108,
+          "chord_wave_actions": 122,
+          "terminal_confirm_events": 24,
+          "terminal_confirmed_losses": 1,
+          "terminal_confirmed_loss_details": [
+            {
+              "game": 25,
+              "redmax": 213,
+              "elapsed_s": 0.026,
+              "cause": "after_guess"
+            }
+          ],
+          "terminal_wait_sum_s": 5.999,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 82,
+            "win_redmax_max": 107,
+            "loss_redmax_min": 205,
+            "loss_redmax_max": 213
+          },
+          "run_start_iso": "2026-12-18T16:22:16+0800",
+          "run_end_iso": "2026-12-18T16:23:14+0800"
+        },
+        "intermediate": {
+          "run": "official_v16_f_intermediate",
+          "state": "finished",
+          "n": 30,
+          "wins": 26,
+          "losses": 4,
+          "recorded_wins": 26,
+          "corrected_wins": 26,
+          "false_win_records": 0,
+          "winrate": 86.67,
+          "ci95": [
+            70.32,
+            94.69
+          ],
+          "duration_mean_win_s": 6.429,
+          "duration_median_win_s": 6.28,
+          "duration_min_win_s": 4.966,
+          "duration_max_win_s": 8.376,
+          "first_target_mean_win_s": 5.987,
+          "first_target_median_win_s": 5.844,
+          "elapsed_s": 187.23,
+          "actions_all": 801,
+          "kinds": {
+            "opening": 30,
+            "guess": 46,
+            "flag_wave": 326,
+            "exact_safe_wave": 60,
+            "chord_wave": 339
+          },
+          "risky_actions": 46,
+          "guess_actions": 46,
+          "intuition_actions": 0,
+          "fallback_actions": 0,
+          "dp_used_actions": 8,
+          "dp_games": 6,
+          "dp_above_pmin_actions": 0,
+          "flags_placed": 1097,
+          "chord_actions": 1962,
+          "chord_targets": 3375,
+          "flag_wave_actions": 326,
+          "chord_wave_actions": 339,
+          "terminal_confirm_events": 26,
+          "terminal_confirmed_losses": 0,
+          "terminal_confirmed_loss_details": [],
+          "terminal_wait_sum_s": 6.879,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 87,
+            "win_redmax_max": 110,
+            "loss_redmax_min": 207,
+            "loss_redmax_max": 213
+          },
+          "run_start_iso": "2026-12-18T16:23:28+0800",
+          "run_end_iso": "2026-12-18T16:26:35+0800"
+        },
+        "expert": {
+          "run": "official_v16_f_expert",
+          "state": "finished",
+          "n": 30,
+          "wins": 13,
+          "losses": 17,
+          "recorded_wins": 13,
+          "corrected_wins": 13,
+          "false_win_records": 0,
+          "winrate": 43.33,
+          "ci95": [
+            27.38,
+            60.8
+          ],
+          "duration_mean_win_s": 22.584,
+          "duration_median_win_s": 21.941,
+          "duration_min_win_s": 17.905,
+          "duration_max_win_s": 29.951,
+          "first_target_mean_win_s": 21.96,
+          "first_target_median_win_s": 21.367,
+          "elapsed_s": 464.03,
+          "actions_all": 1714,
+          "kinds": {
+            "opening": 30,
+            "guess": 126,
+            "flag_wave": 674,
+            "chord_wave": 718,
+            "exact_safe_wave": 165,
+            "latent_intuition": 1
+          },
+          "risky_actions": 127,
+          "guess_actions": 126,
+          "intuition_actions": 1,
+          "fallback_actions": 0,
+          "dp_used_actions": 22,
+          "dp_games": 13,
+          "dp_above_pmin_actions": 1,
+          "flags_placed": 1974,
+          "chord_actions": 3042,
+          "chord_targets": 5626,
+          "flag_wave_actions": 674,
+          "chord_wave_actions": 718,
+          "terminal_confirm_events": 13,
+          "terminal_confirmed_losses": 0,
+          "terminal_confirmed_loss_details": [],
+          "terminal_wait_sum_s": 3.562,
+          "screenshot_audit": {
+            "valid_png": 30,
+            "bad": [],
+            "mismatches": [],
+            "win_redmax_min": 108,
+            "win_redmax_max": 110,
+            "loss_redmax_min": 207,
+            "loss_redmax_max": 213
+          },
+          "run_start_iso": "2026-12-18T16:26:50+0800",
+          "run_end_iso": "2026-12-18T16:34:34+0800"
+        }
+      },
+      "total": {
+        "wins": 62,
+        "n": 90,
+        "winrate": 68.89,
+        "ci95": [
+          58.72,
+          77.51
+        ],
+        "terminal_confirmed_losses": 1
+      }
+    }
+  },
+  "comparison_v15_descriptive": {
+    "nf": {
+      "beginner": {
+        "v16_wins": 26,
+        "v16_n": 30,
+        "v16_rate": 86.67,
+        "v16_ci95": [
+          70.32,
+          94.69
+        ],
+        "v15_corrected_wins": 41,
+        "v15_n": 50,
+        "v15_rate": 82.0,
+        "v15_ci95": [
+          69.2,
+          90.23
+        ],
+        "diff_pp_descriptive": 4.67
+      },
+      "intermediate": {
+        "v16_wins": 18,
+        "v16_n": 30,
+        "v16_rate": 60.0,
+        "v16_ci95": [
+          42.32,
+          75.41
+        ],
+        "v15_corrected_wins": 40,
+        "v15_n": 50,
+        "v15_rate": 80.0,
+        "v15_ci95": [
+          66.96,
+          88.76
+        ],
+        "diff_pp_descriptive": -20.0
+      },
+      "expert": {
+        "v16_wins": 18,
+        "v16_n": 30,
+        "v16_rate": 60.0,
+        "v16_ci95": [
+          42.32,
+          75.41
+        ],
+        "v15_corrected_wins": 21,
+        "v15_n": 50,
+        "v15_rate": 42.0,
+        "v15_ci95": [
+          29.38,
+          55.77
+        ],
+        "diff_pp_descriptive": 18.0
+      },
+      "total": {
+        "v16_wins": 62,
+        "v16_n": 90,
+        "v16_rate": 68.89,
+        "v16_ci95": [
+          58.72,
+          77.51
+        ],
+        "v15_corrected_wins": 102,
+        "v15_n": 150,
+        "v15_rate": 68.0,
+        "v15_ci95": [
+          60.17,
+          74.94
+        ],
+        "diff_pp_descriptive": 0.89
+      }
+    },
+    "f": {
+      "beginner": {
+        "v16_wins": 23,
+        "v16_n": 30,
+        "v16_rate": 76.67,
+        "v16_ci95": [
+          59.07,
+          88.21
+        ],
+        "v15_corrected_wins": 44,
+        "v15_n": 50,
+        "v15_rate": 88.0,
+        "v15_ci95": [
+          76.2,
+          94.38
+        ],
+        "diff_pp_descriptive": -11.33
+      },
+      "intermediate": {
+        "v16_wins": 26,
+        "v16_n": 30,
+        "v16_rate": 86.67,
+        "v16_ci95": [
+          70.32,
+          94.69
+        ],
+        "v15_corrected_wins": 36,
+        "v15_n": 50,
+        "v15_rate": 72.0,
+        "v15_ci95": [
+          58.33,
+          82.53
+        ],
+        "diff_pp_descriptive": 14.67
+      },
+      "expert": {
+        "v16_wins": 13,
+        "v16_n": 30,
+        "v16_rate": 43.33,
+        "v16_ci95": [
+          27.38,
+          60.8
+        ],
+        "v15_corrected_wins": 17,
+        "v15_n": 50,
+        "v15_rate": 34.0,
+        "v15_ci95": [
+          22.44,
+          47.85
+        ],
+        "diff_pp_descriptive": 9.33
+      },
+      "total": {
+        "v16_wins": 62,
+        "v16_n": 90,
+        "v16_rate": 68.89,
+        "v16_ci95": [
+          58.72,
+          77.51
+        ],
+        "v15_corrected_wins": 97,
+        "v15_n": 150,
+        "v15_rate": 64.67,
+        "v15_ci95": [
+          56.74,
+          71.86
+        ],
+        "diff_pp_descriptive": 4.22
+      }
+    }
+  },
+  "audit": {
+    "all_structural_checks_ok": true,
+    "screenshots_checked": 180,
+    "outcome_mismatches": 0,
+    "false_win_records": 0,
+    "v15_would_likely_have_false_won": 3,
+    "note": "red cell count >=150 => loss; player outcome agrees with screenshot for all 180 games"
+  },
+  "overall": {
+    "n": 180,
+    "wins": 124,
+    "losses": 56,
+    "errors": 0,
+    "terminal_confirmed_losses": 3,
+    "false_win_records": 0,
+    "winrate": 68.89,
+    "ci95": [
+      61.79,
+      75.2
+    ],
+    "nf_wins": 62,
+    "nf_n": 90,
+    "f_wins": 62,
+    "f_n": 90
+  },
+  "reference_v15": {
+    "note": "different random boards; descriptive only",
+    "nf_audited": "102/150 = 68.0%",
+    "f_audited": "97/150 = 64.67%",
+    "all_audited": "199/300 = 66.33%",
+    "recorded_raw": "204/300 (5 false wins corrected)",
+    "paths": [
+      "../Minesweep_AI_v15/REPORT_v15_live_arbiter.md",
+      "../Minesweep_AI_v15/report_assets/v15_live_metrics.json"
+    ]
+  }
+}

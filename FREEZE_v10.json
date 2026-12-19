@@ -1,0 +1,9 @@
+{
+  "cfg_v10_expert.json": "600933530c043bf12219adc6f54d1f47fe69011d817978efc1bfa7f18b6a17d4",
+  "cfg_v10_beginner.json": "da452ba08fae74dae103dc7d194191566467a2ae1f1ae41aea9b1b0fd38db2f7",
+  "cfg_v10_intermediate.json": "413ffefe7fbd3d4f52d35c3a1e1176b69f0f9320fbcb20edb019ad20f48ad359",
+  "sweepnet_v3_weights.npz": "734d565f06e37fc7cdfda927b9aa3df9fde64ad883f3bbed2d5320007251b88b",
+  "v10_player.py": "9cebd10b36c9cf7fa000d30c33081083bbf64a694572e8c581ae6be2372fc6e0",
+  "frozen_utc": "2026-12-16T23:38:59.521588Z",
+  "note": "frozen after blind round2 (8/20 expert) before final exam"
+}
