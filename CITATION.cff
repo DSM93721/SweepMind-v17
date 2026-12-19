@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SweepMind V17"
+abstract: "Exact-probability + anytime-POMDP Minesweeper solver (Arbiter-verified, MIT)."
+version: v17.0
+date-released: "2026-12-20"
+authors:
+  - name: "DSM93721"
+repository-code: "https://github.com/DSM93721/SweepMind-v17"
+license: MIT
+keywords:
+  - minesweeper
+  - minesweeper-solver
+  - pomdp
+  - anytime-planning
+  - exact-probability
+  - constraint-satisfaction
+  - game-ai

@@ -1,4 +1,35 @@
-# SweepMind —— 扫雷 AI 求解器（V17，冻结交付版）
+# SweepMind — Minesweeper AI Solver (V17, frozen) · 扫雷 AI 求解器
+
+> **English** — SweepMind V17 is a hybrid **Minesweeper** solver built on **exact-probability**
+> inference, **constraint** closure, and a Rust **anytime-POMDP** endgame planner, verified against
+> **Minesweeper Arbiter 0.52.3** (MIT). It is not a single neural network.
+
+## Results (same-corpus, 1,000 boards, paired)
+
+| | expert_zero | expert_safe |
+|---|---:|---:|
+| **V17** | **51.0%** (511) | **35.6%** (356) |
+| asciibits | 49.3% (493) | 34.0% (340) |
+| DavidNHill | 52.2% (522) | 38.3% (383) |
+
+Beginner ~97.5%, intermediate ~88.1%, no-guess sets 100%.
+Chart: [assets/benchmark_comparison.svg](assets/benchmark_comparison.svg).
+
+## Reproduce
+
+```powershell
+$py = "<python with numpy/pillow>"
+& $py bench\bench.py --corpus expert_zero --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_safe --boards 1000 --workers 4 --mode nf
+& $py bench\verify_v17_runtime.py   # must print "Rust planner ready"
+```
+
+## Architecture
+
+`sweep_solver` (logic) → `v11_belief` (exact probability) → `v14/v15` (anytime POMDP, Rust `sweep_core.dll`) → `v12_3_calibrator` + `sweepnet_v3` (fallback). See `ARCHITECTURE.md`.
+
+---
+
 
 一个在 **Minesweeper Arbiter 0.52.3** 上做过真机验证的扫雷自动求解器。
 它不是单一神经网络，而是 **精确约束推理 + 精确后验概率 + Rust anytime-POMDP 残局规划 + 小 MLP 兜底** 的混合求解系统。
