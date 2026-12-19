@@ -111,21 +111,24 @@ function guessCount(t, upto) {
 
 function fmt(x) { return (x == null) ? "-" : (Math.round(x * 1000) / 1000); }
 
-function goto(n) {
+function stopAutoplay() {
   if (timer) { clearInterval(timer); timer = null; document.getElementById("auto").textContent = "▶ Autoplay"; }
+}
+
+function goto(n) {
   step = Math.max(0, Math.min(TR[cur].steps.length - 1, n));
   render();
 }
 
-sel.addEventListener("change", function() { cur = parseInt(sel.value, 10); goto(0); });
-document.getElementById("prev").addEventListener("click", function() { goto(step - 1); });
-document.getElementById("next").addEventListener("click", function() { goto(step + 1); });
-document.getElementById("reset").addEventListener("click", function() { goto(0); });
+sel.addEventListener("change", function() { stopAutoplay(); cur = parseInt(sel.value, 10); goto(0); });
+document.getElementById("prev").addEventListener("click", function() { stopAutoplay(); goto(step - 1); });
+document.getElementById("next").addEventListener("click", function() { stopAutoplay(); goto(step + 1); });
+document.getElementById("reset").addEventListener("click", function() { stopAutoplay(); goto(0); });
 document.getElementById("auto").addEventListener("click", function() {
-  if (timer) { clearInterval(timer); timer = null; this.textContent = "▶ Autoplay"; return; }
+  if (timer) { stopAutoplay(); return; }
   this.textContent = "⏸ Pause";
   timer = setInterval(function() {
-    if (step >= TR[cur].steps.length - 1) { clearInterval(timer); timer = null; document.getElementById("auto").textContent = "▶ Autoplay"; return; }
+    if (step >= TR[cur].steps.length - 1) { stopAutoplay(); return; }
     goto(step + 1);
   }, 260);
 });
