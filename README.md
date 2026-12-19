@@ -15,6 +15,11 @@
 Beginner ~97.5%, intermediate ~88.1%, no-guess sets 100%.
 Chart: [assets/benchmark_comparison.svg](assets/benchmark_comparison.svg).
 
+## Demo
+
+Play a pre-recorded replay of the real solver: [docs/demo/index.html](docs/demo/index.html).
+(GitHub Pages serves it at `/SweepMind-v17/demo/` after enabling Pages from the `docs/` folder.)
+
 ## Reproduce
 
 ```powershell
