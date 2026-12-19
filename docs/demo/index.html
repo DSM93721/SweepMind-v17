@@ -69,25 +69,25 @@ function render() {
   var cell = t.cols > 16 ? 22 : 28;
   boardEl.style.setProperty("--cell", cell + "px");
   boardEl.style.gridTemplateColumns = "repeat(" + t.cols + ", var(--cell))";
+  boardEl.innerHTML = "";
   var s = t.steps[step];
   var hl = {};
   (s.cells || []).forEach(function(c) { hl[c[0] + "," + c[1]] = true; });
-  var html = [];
-  var grid = s.grid;
   for (var r = 0; r < t.rows; r++) {
     for (var c = 0; c < t.cols; c++) {
-      var v = grid[r * t.cols + c];
-      var cls = "cell", txt = "";
-      if (v === -2) { cls += " hidden"; }
-      else if (v === -3) { cls += " bomb"; txt = "💣"; }
-      else if (v === 0) { cls += " open0"; }
-      else { cls += " open0"; txt = String(v); }
-      if (hl[r + "," + c]) { cls += " hl"; }
-      var style = (v > 0) ? (" style="color:" + COLORS[v] + """) : "";
-      html.push("<div class="" + cls + """ + style + ">" + txt + "</div>");
+      var v = s.grid[r * t.cols + c];
+      var d = document.createElement("div");
+      d.className = "cell";
+      var txt = "";
+      if (v === -2) { d.className += " hidden"; }
+      else if (v === -3) { d.className += " bomb"; txt = "💣"; }
+      else if (v === 0) { d.className += " open0"; }
+      else { d.className += " open0"; txt = String(v); d.style.color = COLORS[v]; }
+      if (hl[r + "," + c]) { d.className += " hl"; }
+      d.textContent = txt;
+      boardEl.appendChild(d);
     }
   }
-  boardEl.innerHTML = html.join("");
   statusEl.textContent = t.result === "win" ? "WIN" : (t.result === "loss" ? "LOSS" : t.result.toUpperCase());
   statusEl.className = "status " + (t.result === "win" ? "win" : "loss");
   var info = "Step " + (step + 1) + " / " + t.steps.length + "  ·  " + s.kind + "  ·  guesses so far: " + guessCount(t, step);
