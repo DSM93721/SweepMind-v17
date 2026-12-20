@@ -3,7 +3,7 @@
 日期：2026-12-18（Asia/Shanghai）。工作目录：`deliverables/Minesweep_AI_v14`。
 评测程序：Minesweeper Arbiter 0.52.3，桌面 live 安装 `<DESKTOP>\arbiter`（未修改规则、内存或作弊开关）。
 
-## 0. 结论摘要（诚实版）
+## 0. 结论摘要
 
 v14 = **继承 v13 的精确后验主路 + 新增小世界精确 POMDP 残局规划（`v14_endgame.py`）+ 新增合法 F（右旗/中键 chord）与 NF（无旗）双模式动作层**。没有重训旧神经网络，也没有更改 Arbiter 规则。
 

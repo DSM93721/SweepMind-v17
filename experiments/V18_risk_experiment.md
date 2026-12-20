@@ -27,7 +27,7 @@ SecondarySafetyEvaluator.java、Solver.java、SolverSettings.java。
   条件 PE，weight = Σ P(i)·blended(i)·50/50 影响因子 × (1+0.001·progress)；选择：非 defer 优先、
   weight 降序、期望 clears 降序。hotspot 影响因子（乘积/比值）按 Java 原式。
 
-## 三、已知偏差（诚实记录）
+## 三、已知偏差
 
 1. v1 只做 **pmin 窗口内重排**（v18_window=0 即只在精确平局内生效），不实现 SecondarySafetyEvaluator 的一步前瞻
    （那是 DavidNHill 默认 GuessMethod，代价是每候选 × 每 clue 值重跑 PE）。
@@ -46,7 +46,7 @@ SecondarySafetyEvaluator.java、Solver.java、SolverSettings.java。
 
 基线（V17+C）：expert_rand_safe 360/1000、expert_rand_zero 511/1000（V18_milestone_official_benchmark.md，同 board_id 配对）。
 
-## 五、E2 首次运行失效——关键 bug 记录（诚实）
+## 五、E2 首次运行失效——关键 bug 记录
 
 - **bug**：worker 里 `rr, cc = q` 在 v18 覆盖块之前执行，响应的 `cells`/`chosen` 用旧 q →
   前瞻选中的格子从未真正落子；E2 首轮 247 盘实为“基线走法 + 前瞻开销”（0 翻转、1/1002 猜点差异即此因）。

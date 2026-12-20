@@ -33,7 +33,7 @@
 - 内置语料：expert_zero 51.0% (510)、expert_safe 35.6% (356)；初级 ~97.5%、中级 ~88.1%、无猜 100%。
 - 官方外部语料：expert_rand_zero 51.1% (511)、expert_rand_safe 36.0% (360)。
 - 20k 新盘复核：expert_safe 36.29%、expert_zero 50.45%（v17_validation_20261220/）。
-- V18–V22 六条「学习型」路线全部未超基线；反事实审计可学 headroom 仅 ~+1.4pp（REPORT_v21.md）。
+- V18–V22 六条「学习型」路线全部未超基线；反事实审计可提升空间 仅 ~+1.4pp（REPORT_v21.md）。
 
 ## 四、本次复跑结果（2026-12-20，bench.py NF，1000 盘×4 语料，0 error）
 
@@ -44,4 +44,4 @@
 | expert_rand_zero | 511 (51.1%) | 511 (51.1%) | 0 |
 | expert_rand_safe | 358 (35.8%) | 360 (36.0%) | −2 |
 
-结论：基线复现一致（差值为墙钟 deadline 的盘级抖动）；无胜率进步。详见 REPORT.md。
+结论：基线复现一致（差值为实际耗时 deadline 的盘级抖动）；无胜率进步。详见 REPORT.md。

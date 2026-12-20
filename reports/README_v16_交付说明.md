@@ -24,7 +24,7 @@ V15 的 300 局真实样本（50 局/档/模式）原始 status 记了 204 胜�
 
 V15 的架构评价也说明它的问题所在（详版见 `PRIOR_V15_ANALYSIS.md`，来自用户指定会话 `<session>`）：
 
-- 强项：精确约束闭包 + `ExactBelief` + Rust 位运算 anytime belief-space POMDP（≤8192 一致世界）+ 小 MLP 兜底；122/122 小状态精度与审计可比；结果诚实、证据链完整。
+- 强项：精确约束闭包 + `ExactBelief` + Rust 位运算 anytime belief-space POMDP（≤8192 一致世界）+ 小 MLP 兜底；122/122 小状态精度与审计可比；证据链完整。
 - 边界：200 个 Expert probe 中只有 148/772（19.2%）猜点 denom≤8192；79.1% 的 denom>65536，精确 POMDP 只有约五分之一猜点可达。V15 相对 V14 的 400 独立种子虚拟提升只是 +1.5pp（168 对 162，McNemar p=.451），不显著。
 - 因此 V16 没有在“把墙钟预算翻倍/扩大 cap”上硬凑胜率，而是先把 live 证据的错误计分修复。
 

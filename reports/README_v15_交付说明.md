@@ -4,7 +4,7 @@
 
 > **后续更新（2026-12-18 14:05–14:49 live）**：已完成真实 Arbiter 的 v15 NF 与 F 各 3 档 × 50 局（共 300 局）。独立红爆像素审计把 5 个被记录为“胜”的爆炸负局纠正为负；更正后 NF 102/150=68.0%、F 97/150=64.67%，合计 199/300=66.33%。详见 `REPORT_v15_live_arbiter.md` 与 `report_assets/v15_live_metrics.json`。下文旧句“未做 live 复测”仅指 live 测试前。
 
-## 0. 结论摘要（诚实版）
+## 0. 结论摘要
 
 - 把 v14 的 256-world、Python 逐世界 DFS 写成了 Rust cdylib（rustc 1.100.1）的 anytime belief-space 搜索。世界是位压缩的，状态压缩为 **(一致世界子集 S, hidden-cell mask H)**；reveal/洪泛转移、观察分组、memo、分支定界、安全闭包宏动作都在 Rust 里。
 - 触发条件变了：v14 的 DP 只在 **存在 pmin 平局**时进入；v15 对每个 denom ≤ cap 的“精确后验 + 非零风险”状态尝试规划器（即使 pmin 唯一）。cap 默认从 256 提到 **8192**，可配置到 16384。denom>cap 默认落回 v14 策略；可选 rollout 见下。
