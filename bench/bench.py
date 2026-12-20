@@ -27,9 +27,12 @@ SPECS = {
     "expert_easy":  {"cols": 30, "rows": 16, "mines": 99,  "start": "no_guess_easy"},
     "expert_hard_ng": {"cols": 30, "rows": 16, "mines": 99, "start": "no_guess_hard"},
     "expert_dense": {"cols": 30, "rows": 16, "mines": 125, "start": "no_guess_dense"},
+    "expert_rand_zero": {"cols": 30, "rows": 16, "mines": 99, "start": "zero3x3"},
+    "expert_rand_safe": {"cols": 30, "rows": 16, "mines": 99, "start": "safe1"},
 }
 LEVEL = {"beginner": "beginner", "intermed": "intermediate", "expert_zero": "expert",
-         "expert_safe": "expert", "expert_easy": "expert", "expert_hard_ng": "expert", "expert_dense": "expert"}
+         "expert_safe": "expert", "expert_easy": "expert", "expert_hard_ng": "expert", "expert_dense": "expert",
+         "expert_rand_zero": "expert", "expert_rand_safe": "expert"}
 CONFIG = {"nf": {"beginner": "cfg_v17_nf_beginner.json", "intermediate": "cfg_v17_nf_intermediate.json", "expert": "cfg_v17_nf_expert.json"},
           "f":  {"beginner": "cfg_v17_f_beginner.json",  "intermediate": "cfg_v17_f_intermediate.json",  "expert": "cfg_v17_f_expert.json"}}
 

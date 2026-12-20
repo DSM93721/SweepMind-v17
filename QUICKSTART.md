@@ -79,3 +79,19 @@ v17_web_worker.py 是纯决策 worker（stdin/stdout JSON lines）：
 - Minesweeper Arbiter 本体、实机截图 / events.jsonl / 原始评测 JSONL 没有开源；
   只能通过上面的 bench 自己复现离线结果。
 - docs/demo/ 是**录像回放**（静态页面），不是实时求解器。
+
+## 9. 官方外部语料（expert_rand_*）与“V17+C”
+
+仓库现在也包含官方 BoardHunter 随机语料（各 1000 盘，可离线复现）：
+
+- bench/corpus/expert_rand_zero.txt（SHA-256 8ab5b4bf084ad8df4045e571ea61deeac05d98ef3e2712dd9d613ae128c3430d）
+- bench/corpus/expert_rand_safe.txt（SHA-256 264220cd41472cb39c0329092ec0a88628feb3065cda7500d1ab123170970263）
+
+运行（plain V17）：
+
+    python bench\bench.py --corpus expert_rand_zero --boards 1000 --workers 4 --mode nf
+    python bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf
+
+说明：这复现的是当前快照的 plain V17 在官方语料上的结果。“V17+C”（R-1a C 枚举 + gate-off，
+得到 511/360 的那个变体）目前不是本仓库里的单一 config 开关；其存档基线被 compare_v18.py /
+counterfactual_analysis.py 引用。要复现 V17+C，需把 experiments/ 加入 sys.path 并恢复 C 枚举入口。
