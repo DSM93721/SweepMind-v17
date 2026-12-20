@@ -87,6 +87,9 @@ v17_web_worker.py 是纯决策 worker（stdin/stdout JSON lines）：
 - bench/corpus/expert_rand_zero.txt（SHA-256 8ab5b4bf084ad8df4045e571ea61deeac05d98ef3e2712dd9d613ae128c3430d）
 - bench/corpus/expert_rand_safe.txt（SHA-256 264220cd41472cb39c0329092ec0a88628feb3065cda7500d1ab123170970263）
 
+以上 SHA-256 为 git blob（LF）口径；仓库已带 .gitattributes 强制 bench/corpus/*.txt 保持 LF，
+因此正常 checkout 后本地文件 hash 与之一致。若被转成 CRLF，本地 hash 会变，属正常。
+
 运行（plain V17）：
 
     python bench\bench.py --corpus expert_rand_zero --boards 1000 --workers 4 --mode nf

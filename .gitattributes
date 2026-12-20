@@ -1,0 +1,2 @@
+# Keep corpus text files byte-exact (LF) so the documented SHA-256 equals the git blob hash.
+bench/corpus/*.txt -text

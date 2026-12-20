@@ -14,7 +14,7 @@
 
 Beginner ~97.5%, intermediate ~88.1%, no-guess sets 100%.
 
-**External official corpus** (expert_rand_*, BoardHunter, NOT in this repo):
+**External official corpus** (expert_rand_*, BoardHunter, now bundled in bench/corpus/):
 
 | | expert_rand_zero | expert_rand_safe |
 |---|---:|---:|
@@ -37,6 +37,8 @@ Play a pre-recorded replay of the real solver: [docs/demo/index.html](docs/demo/
 $py = "<python with numpy/pillow>"
 & $py bench\bench.py --corpus expert_zero --boards 1000 --workers 4 --mode nf
 & $py bench\bench.py --corpus expert_safe --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_rand_zero --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf
 & $py bench\verify_v17_runtime.py   # must print "Rust planner ready"
 ```
 
@@ -54,7 +56,7 @@ $py = "<python with numpy/pillow>"
 
 - 仓库内置固定语料（bench/corpus/，各 1000 盘）：expert_zero 51.0%（510）、expert_safe 35.6%（356）；
   初级 ~97.5%、中级 ~88.1%、无猜题集（easy/hard_ng）100%。
-- 与公开强开源求解器的对比用另一套官方 BoardHunter 语料（expert_rand_*，不在本仓库内）：
+- 与公开强开源求解器的对比用另一套官方 BoardHunter 语料（expert_rand_*，已内置到 bench/corpus/）：
   V17+C 51.1%（511）/ 36.0%（360）、asciibits 49.3%（493）/ 34.0%（340）、DavidNHill 52.2%（522）/ 38.3%（383）。
   两套语料的数字不要混着比。
 - 更深入的“学习型”尝试（V18 移植、V19 深度-1 精确值、V20 权重自适应、V21 蒙特卡洛深值、
@@ -88,6 +90,8 @@ Set-Location <本目录>
 & $py bench\bench.py --corpus expert_zero  --boards 1000 --workers 4 --mode nf
 & $py bench\bench.py --corpus expert_safe  --boards 1000 --workers 4 --mode nf
 & $py bench\bench.py --corpus expert_easy  --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_rand_zero --boards 1000 --workers 4 --mode nf
+& $py bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf
 
 # 无头虚拟评测
 & $py v17_eval.py --config cfg_v17_nf_expert.json --seeds 230000 230200 --workers 8 --out out.json
