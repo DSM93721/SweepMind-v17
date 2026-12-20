@@ -94,8 +94,13 @@ def trace_board(name, board_id):
 
 
 def main():
+    # v17.1 demo picks: one win per corpus (from the 1000-board NF runs) + one
+    # honest loss example.  expert_zero 5 / expert_safe 7 / expert_rand_zero 3 /
+    # expert_rand_safe 2 were wins in the v17.1_benchmark runs.
     picks = [("beginner", 0), ("intermed", 0), ("expert_easy", 0),
-             ("expert_zero", 0), ("expert_safe", 0), ("expert_safe", 1)]
+             ("expert_zero", 5), ("expert_safe", 7),
+             ("expert_rand_zero", 3), ("expert_rand_safe", 2),
+             ("expert_safe", 0)]
     traces = []
     for name, bid in picks:
         try:

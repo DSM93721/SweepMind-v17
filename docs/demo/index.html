@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SweepMind V17 — live replay demo</title>
+<title>SweepMind V17.1 — live replay demo</title>
 <style>
   :root { --cell: 22px; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #0f172a; color: #e2e8f0; }
@@ -30,8 +30,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>SweepMind V17 — live replay</h1>
-  <div class="sub">Pre-recorded traces of the real frozen solver (exact-probability + anytime-POMDP). No backend needed.</div>
+  <h1>SweepMind V17.1 — live replay</h1>
+  <div class="sub">Pre-recorded traces of the real v17.1 solver (exact-probability + anytime-POMDP). No backend needed. NF mode.</div>
   <div class="bar">
     <select id="sel"></select>
     <button id="prev">◀ Prev</button>
@@ -42,7 +42,7 @@
   </div>
   <div class="scroll"><div class="board" id="board"></div></div>
   <div class="info" id="info"></div>
-  <div class="legend">Numbers follow classic Minesweeper colors. Yellow outline = cells touched by the current action.</div>
+  <div class="legend">Numbers follow classic Minesweeper colors. Yellow outline = cells touched by the current action.<br>v17.1 · NF mode · recorded by tools/gen_demo_traces.py · <a href="https://github.com/DSM93721/SweepMind-v17" style="color:#93c5fd">github.com/DSM93721/SweepMind-v17</a></div>
 </div>
 <script src="traces.js"></script>
 <script>
