@@ -4,16 +4,27 @@
 > inference, **constraint** closure, and a Rust **anytime-POMDP** endgame planner, verified against
 > **Minesweeper Arbiter 0.52.3** (MIT). It is not a single neural network.
 
-## Results (same-corpus, 1,000 boards, paired)
+## Results
+
+**Bundled corpus** (bench/corpus/, 1,000 boards each, reproducible offline):
 
 | | expert_zero | expert_safe |
 |---|---:|---:|
-| **V17** | **51.0%** (511) | **35.6%** (356) |
+| V17 | 51.0% (510) | 35.6% (356) |
+
+Beginner ~97.5%, intermediate ~88.1%, no-guess sets 100%.
+
+**External official corpus** (expert_rand_*, BoardHunter, NOT in this repo):
+
+| | expert_rand_zero | expert_rand_safe |
+|---|---:|---:|
+| V17+C | 51.1% (511) | 36.0% (360) |
 | asciibits | 49.3% (493) | 34.0% (340) |
 | DavidNHill | 52.2% (522) | 38.3% (383) |
 
-Beginner ~97.5%, intermediate ~88.1%, no-guess sets 100%.
 Chart: [assets/benchmark_comparison.svg](assets/benchmark_comparison.svg).
+
+Quickstart / 操作手册: [QUICKSTART.md](QUICKSTART.md).
 
 ## Demo
 
@@ -41,10 +52,11 @@ $py = "<python with numpy/pillow>"
 
 ## 一句话结论
 
-- 本机固定语料基准（1000 盘，同盘配对）：**expert_safe 356/1000（35.6%）**、expert_zero 51.0%；
+- 仓库内置固定语料（bench/corpus/，各 1000 盘）：expert_zero 51.0%（510）、expert_safe 35.6%（356）；
   初级 ~97.5%、中级 ~88.1%、无猜题集（easy/hard_ng）100%。
-- 与公开强开源求解器同档：本机实测 asciibits 34.0%、DavidNHill 38.3%（同 expert_safe 语料），
-  本机 35.6% 位于两者之间。
+- 与公开强开源求解器的对比用另一套官方 BoardHunter 语料（expert_rand_*，不在本仓库内）：
+  V17+C 51.1%（511）/ 36.0%（360）、asciibits 49.3%（493）/ 34.0%（340）、DavidNHill 52.2%（522）/ 38.3%（383）。
+  两套语料的数字不要混着比。
 - 更深入的“学习型”尝试（V18 移植、V19 深度-1 精确值、V20 权重自适应、V21 蒙特卡洛深值、
   V22 LLM 教师）**全部未能超越该基线**；反事实审计表明可学习的剩余空间约 +1.4pp。
 

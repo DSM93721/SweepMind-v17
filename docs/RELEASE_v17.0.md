@@ -16,13 +16,12 @@ python bench\bench.py --corpus expert_zero --boards 1000 --workers 4 --mode nf
 python bench\bench.py --corpus expert_safe --boards 1000 --workers 4 --mode nf
 ```
 
-## Results (same-corpus, 1,000 boards, paired)
+## Results
 
-| | expert_zero | expert_safe |
-|---|---:|---:|
-| V17 | 51.0% (511) | 35.6% (356) |
-| asciibits | 49.3% (493) | 34.0% (340) |
-| DavidNHill | 52.2% (522) | 38.3% (383) |
+Bundled corpus (bench/corpus/, 1,000 boards each): expert_zero 51.0% (510), expert_safe 35.6% (356).
+
+External official corpus (expert_rand_*, NOT bundled): V17+C 51.1% (511) / 36.0% (360),
+asciibits 49.3% (493) / 34.0% (340), DavidNHill 52.2% (522) / 38.3% (383).
 
 Fresh held-out validation (10,000 boards per set, planner restored): expert_safe 36.29%
 (95% Wilson 35.35–37.24), expert_zero 50.45% (49.47–51.43); 0 errors.
