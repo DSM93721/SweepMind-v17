@@ -9,7 +9,7 @@
 
 ## 1. V17 相比 V16 的唯一算法改动
 
-改动位置：`v17_engine.py`（无头引擎）与 `v17_web_worker.py`（决策 worker）的 escalation 分支。
+改动位置：`v17_engine.py`（离线引擎）与 `v17_web_worker.py`（决策 worker）的 escalation 分支。
 
 ```python
 # v16:
@@ -64,7 +64,7 @@ intuition 动作：zero 130→40；safe 117→68。耗时：zero +4.5%、safe �
 ```powershell
 $py = '<DSH>\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 Set-Location <Minesweep_AI_v17>
-# 无头虚拟评测（v17_engine）
+# 离线虚拟评测（v17_engine）
 & $py v17_eval.py --config cfg_v17_nf_expert.json --seeds 230000 230200 --workers 8 --out out.json
 # 固定棋盘离线基准（自包含，可迁移）
 & $py bench\bench.py --corpus expert_zero --boards 1000 --workers 4 --mode nf

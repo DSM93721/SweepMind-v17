@@ -108,7 +108,7 @@ v14 的官方 NF 是每档 100 局（不是本轮同盘），F 是每档 20 局�
 ## 7. High Score 记录
 
 - 测试前（_arbiter_before_v15）有 67 个 HI-SCORE*.avf；NF 阶段新增 1 个，F 阶段新增 12 个，共 13 个新条目，无删除。
-- NF 新增：HI-SCORE Int_4.18_3BV=73_3BVs=17.46_Anonymous.avf（与中级第 20 局墙钟 4.341 s 对应，非 Arbiter 内部 4.18）。
+- NF 新增：HI-SCORE Int_4.18_3BV=73_3BVs=17.46_Anonymous.avf（与中级第 20 局实际耗时 4.341 s 对应，非 Arbiter 内部 4.18）。
 - F 阶段新增 12 个 Beg/Int/Exp 条目（如 Beg_0.89、Exp_17.59）。
 - 各档历史最快时间仍是 初级 0.16 s、中级 2.90 s、高级 11.90 s，**未被本轮刷新**。High Score 只是新增上榜条目，不是最快记录。快照：_arbiter_before_v15 / _arbiter_after_v15 / _arbiter_before_flag_v15 / _arbiter_after_flag_v15。
 

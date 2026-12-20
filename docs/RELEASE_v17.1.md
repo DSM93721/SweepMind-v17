@@ -51,14 +51,14 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 | expert_rand_zero | 511/1000 (51.1%) | 511 (51.1%) |
 | expert_rand_safe | 358/1000 (35.8%) | 360 (36.0%) |
 
-和已发布记录对得上：差的那几盘是 ExactBelief 用实际耗时当 deadline 带来的抖动，都在 Wilson 区间内。基线复现，胜率没有变化。
+和已发布记录对得上：差的那几盘是 ExactBelief 用「时间上限」当截止条件带来的抖动，都在 Wilson 区间内。基线复现，胜率没有变化。
 
 ### 新增可选的 efficiency_mode（默认关闭，不影响胜率）
 
 - `v17_efficiency.py`：只动「能 100% 确定」阶段的效率策略，思路来自 DavidNHill 的 EfficiencyHelper（先插旗再 chord，再加「先点零区」的点击顺序）。
 - `v17_web_worker.py` / `v17_player.py`：加 `efficiency_mode` 开关（`f_eff` / `nf_3bv`），默认关。
 - `cfg_v17_f_eff_expert.json`：f_eff 配置。
-- 离线跑 200 盘 expert_rand_safe：总动作数 129.4 → 107.8（−16.7%/盘），胜率不变（结构等价，确定性重跑 0 分歧）；但实际耗时没变快（求解器算力是大头，wave 数还变多了）。
+- 离线跑 200 盘 expert_rand_safe：总动作数 129.4 → 107.8（−16.7%/盘），胜率不变（结构等价，确定性重跑 0 分歧）；但实际耗时没变快（求解器算力是大头，动作轮数还变多了）。
 - 报告：`reports/REPORT_v17.1_efficiency.md`、`reports/REPORT_v17.1_nf_1000.md`、`reports/RECORDS_v17.1_benchmark.md`、`FREEZE_v17.1_efficiency.json`
 
 ### 回放 demo 重做

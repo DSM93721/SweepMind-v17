@@ -48,19 +48,18 @@ $py = "<python with numpy/pillow>"
 
 ---
 
+一个在 **Minesweeper Arbiter 0.52.3** 上真机验证过的扫雷自动求解器。它不是单个神经网络，
+而是「精确约束推理 + 精确后验概率 + Rust anytime-POMDP 残局规划 + 小 MLP 兜底」搭起来的混合系统。
 
-一个在 **Minesweeper Arbiter 0.52.3** 上做过真机验证的扫雷自动求解器。
-它不是单一神经网络，而是 **精确约束推理 + 精确后验概率 + Rust anytime-POMDP 残局规划 + 小 MLP 兜底** 的混合求解系统。
+## 结果
 
-## 总结
-
-- 仓库内置固定语料（bench/corpus/，各 1000 盘）：expert_zero 51.0%（510）、expert_safe 35.6%（356）；
-  初级 ~97.5%、中级 ~88.1%、无猜题集（easy/hard_ng）100%。
-- 与公开强开源求解器的对比用另一套官方 BoardHunter 语料（expert_rand_*，已内置到 bench/corpus/）：
+- 仓库自带的题集（bench/corpus/，各 1000 盘）：expert_zero 51.0%（510）、expert_safe 35.6%（356）；
+  初级约 97.5%、中级约 88.1%、无猜题集（easy/hard_ng）100%。
+- 和公开开源求解器对比，用另一套官方 BoardHunter 题集（expert_rand_*，已内置到 bench/corpus/）：
   V17+C 51.1%（511）/ 36.0%（360）、asciibits 49.3%（493）/ 34.0%（340）、DavidNHill 52.2%（522）/ 38.3%（383）。
-  两套语料的数字不要混着比。
-- 更深入的“学习型”尝试（V18 移植、V19 深度-1 精确值、V20 权重自适应、V21 蒙特卡洛深值、
-  V22 LLM 教师）**全部未能超越该基线**；反事实审计表明可学习的剩余空间约 +1.4pp。
+  两套题集别混着比。
+- 更进一步的「学习型」尝试（V18 移植、V19 深度-1 精确值、V20 权重自适应、V21 蒙特卡洛深值、
+  V22 LLM 教师）都没超过这条基线；反事实审计显示，还能再学出来的上限约 +1.4pp。
 
 ## 目录结构
 
@@ -93,7 +92,7 @@ Set-Location <本目录>
 & $py bench\bench.py --corpus expert_rand_zero --boards 1000 --workers 4 --mode nf
 & $py bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf
 
-# 无头虚拟评测
+# 离线虚拟评测
 & $py v17_eval.py --config cfg_v17_nf_expert.json --seeds 230000 230200 --workers 8 --out out.json
 
 # 实机 Arbiter 播放（需本机运行 Minesweeper Arbiter 0.52.3，窗口类 TMain）
@@ -112,14 +111,14 @@ Set-Location <本目录>
 
 ## 已知限制
 
-- 仅支持标准 8 邻域矩形扫雷（≤512 格，8×8 / 16×16 / 16×30 及自定义小盘）。
-- >8192 world 的状态不做精确最优，退回贪心 pmin + 校准 MLP；专家盘约 79% 猜点在此范围。
-- 专家级大 denom 猜点仍是瓶颈；深度≥2 的精确价值在本机算力下不可行。
-- 剩余可学 headroom ≈ +1.4pp（14 个结构化平局盘），其余负局多为信息论上的 50/50。
+- 只支持标准 8 邻域矩形扫雷（≤512 格；8×8 / 16×16 / 16×30 和自定义小盘）。
+- 可能盘面数超过 8192 的状态不做精确最优，退回「贪心选最低概率 + 校准 MLP」；专家盘约 79% 的猜点落在这个范围。
+- 专家盘大 denom 的猜点仍是瓶颈；深度 ≥2 的精确价值在本机算力下跑不动。
+- 剩余可提升空间约 +1.4pp（14 个有结构的平局盘），其余输盘多数是信息论上无解的 50/50。
 
 详见 reports/ 目录内各 REPORT_*.md。
 
 ## V17.1 复跑与可选效率层（2026-12-20）
 
-- NF 1000 盘复跑（4 个 expert 语料，0 error）：expert_zero 514 (51.4%)、expert_safe 356 (35.6%)、expert_rand_zero 511 (51.1%)、expert_rand_safe 358 (35.8%)；与已发布记录一致（差几盘是实际耗时抖动）。见 reports/REPORT_v17.1_nf_1000.md。
-- 新增可选 `efficiency_mode`（默认关）：`f_eff` 移植自 DavidNHill 的 flag-then-chord（v17_efficiency.py）。离线 200 盘 expert_rand_safe：总动作 129.4 → 107.8（−16.7%/盘），胜率不变；但实际耗时没变快。见 reports/REPORT_v17.1_efficiency.md。
+- NF 1000 盘复跑（4 个 expert 题集，0 报错）：expert_zero 514 (51.4%)、expert_safe 356 (35.6%)、expert_rand_zero 511 (51.1%)、expert_rand_safe 358 (35.8%)；和已发布记录一致（差几盘是实际耗时抖动）。见 reports/REPORT_v17.1_nf_1000.md。
+- 新增可选 `efficiency_mode`（默认关）：`f_eff` 来自 DavidNHill 的 flag-then-chord（v17_efficiency.py）。离线 200 盘 expert_rand_safe：总动作 129.4 → 107.8（每盘 −16.7%），胜率不变；但实际耗时没变快。见 reports/REPORT_v17.1_efficiency.md。

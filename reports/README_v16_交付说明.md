@@ -26,7 +26,7 @@ V15 的架构评价也说明它的问题所在（详版见 `PRIOR_V15_ANALYSIS.m
 
 - 强项：精确约束闭包 + `ExactBelief` + Rust 位运算 anytime belief-space POMDP（≤8192 一致世界）+ 小 MLP 兜底；122/122 小状态精度与审计可比；证据链完整。
 - 边界：200 个 Expert probe 中只有 148/772（19.2%）猜点 denom≤8192；79.1% 的 denom>65536，精确 POMDP 只有约五分之一猜点可达。V15 相对 V14 的 400 独立种子虚拟提升只是 +1.5pp（168 对 162，McNemar p=.451），不显著。
-- 因此 V16 没有在“把墙钟预算翻倍/扩大 cap”上硬凑胜率，而是先把 live 证据的错误计分修复。
+- 因此 V16 没有在“把实际耗时预算翻倍/扩大 cap”上硬凑胜率，而是先把 live 证据的错误计分修复。
 
 ## 2. V16 改了什么
 
@@ -47,7 +47,7 @@ V15 的架构评价也说明它的问题所在（详版见 `PRIOR_V15_ANALYSIS.m
 - 输入仍是 V15 的 Win32 逐格点击/右旗/中键 chord；**没有** v15.1 的 SendInput、路径排序、窗口消息、录制或改鼠标吞吐。
 - 没有重新训练网络；没有改 Arbiter 规则或读内存。
 - 没有修改 `deliverables/Minesweep_AI_v15`。
-- 新增 `v16_policy.py` 只是 V15 的别名封装；`v16_engine.py`/`v16_eval.py` 是无头评测兼容入口（用于复现消融），不参与 live 求解差异。
+- 新增 `v16_policy.py` 只是 V15 的别名封装；`v16_engine.py`/`v16_eval.py` 是离线评测兼容入口（用于复现消融），不参与 live 求解差异。
 
 ### 2.3 终局判据的离线验证
 
@@ -132,7 +132,7 @@ V15 的架构评价也说明它的问题所在（详版见 `PRIOR_V15_ANALYSIS.m
 
 ## 5. 文件索引
 
-- 代码：`v16_terminal.py`（终局确认），`v16_player.py`（live 玩家，V15 + 确认门），`v16_policy.py`、`v16_engine.py`、`v16_eval.py`（无头兼容）。
+- 代码：`v16_terminal.py`（终局确认），`v16_player.py`（live 玩家，V15 + 确认门），`v16_policy.py`、`v16_engine.py`、`v16_eval.py`（离线兼容）。
 - 配置：`cfg_v16_nf_{beginner,intermediate,expert}.json`，`cfg_v16_f_{beginner,intermediate,expert}.json`。
 - 正式证据：`official_v16_{nf,f}_{beginner,intermediate,expert}/` 下 `status.json`、`events.jsonl`、`games/*.png`。
 - 审计：`analyze_v16_live.py`、`report_assets/v16_live_metrics.json`、`report_assets/v16_live_audit.txt`。

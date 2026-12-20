@@ -1,6 +1,6 @@
 # SweepMind v15（探索版）：Rust 位运算 anytime belief-space planner
 
-日期：2026-12-18（Asia/Shanghai）。基线是 v14 的虚拟无头代码与证据；本目录是 v14 的 **探索性延伸**，不替代已冻结的 v14 交付。没有重新训练神经网络，也没有改动 Arbiter 规则或提交排行榜。
+日期：2026-12-18（Asia/Shanghai）。基线是 v14 的虚拟离线代码与证据；本目录是 v14 的 **探索性延伸**，不替代已冻结的 v14 交付。没有重新训练神经网络，也没有改动 Arbiter 规则或提交排行榜。
 
 > **后续更新（2026-12-18 14:05–14:49 live）**：已完成真实 Arbiter 的 v15 NF 与 F 各 3 档 × 50 局（共 300 局）。独立红爆像素审计把 5 个被记录为“胜”的爆炸负局纠正为负；更正后 NF 102/150=68.0%、F 97/150=64.67%，合计 199/300=66.33%。详见 `REPORT_v15_live_arbiter.md` 与 `report_assets/v15_live_metrics.json`。下文旧句“未做 live 复测”仅指 live 测试前。
 
@@ -72,9 +72,9 @@ Rust 单测 2 个也通过（1×2/1×3 的精确值；1×3 对称 world set 能�
 | 预算内返回 incumbent | 0 | **24** |
 | 超时（无返回） | 26 | 0 |
 | 原生搜索时间中位数 | — | 500 ms（预算耗尽） |
-| 含世界枚举/打包的总墙钟中位数 | 0.52 s | 0.516 s（原生之外中位 15.5 ms） |
+| 含世界枚举/打包的总实际耗时中位数 | 0.52 s | 0.516 s（原生之外中位 15.5 ms） |
 
-世界枚举仍复用 v14 的 component enumerator（在 4k–8k 状态约 6–17 ms）；原来的逐 mask Python 位循环打包已改为 to_bytes + unpackbits + packbits 向量化，打包从 0.4–0.8 s 降到 0.02–0.04 s。另有 7 个 9968–15304-world 状态在 cap=16384、0.5 s 下测试：**0 个精确、7 个预算内返回 incumbent**，总墙钟中位 0.627 s（_work/bench_v15_den8192_16384.json）。这再次说明“进入几千上万世界”与“在 0.5 s 内精确解完”是两件事。
+世界枚举仍复用 v14 的 component enumerator（在 4k–8k 状态约 6–17 ms）；原来的逐 mask Python 位循环打包已改为 to_bytes + unpackbits + packbits 向量化，打包从 0.4–0.8 s 降到 0.02–0.04 s。另有 7 个 9968–15304-world 状态在 cap=16384、0.5 s 下测试：**0 个精确、7 个预算内返回 incumbent**，总实际耗时中位 0.627 s（_work/bench_v15_den8192_16384.json）。这再次说明“进入几千上万世界”与“在 0.5 s 内精确解完”是两件事。
 
 ### 2.3 200 个开发种子的消融（Expert，220000–220199；这些样本用于选默认臂，不是最终 holdout）
 
@@ -126,7 +126,7 @@ v15 运行：cfg_v15_expert_anytime.json（无 rollout、commit budget incumbent
 3. **世界枚举仍是 Python**；位打包和搜索在 Rust。cap=8192 时还要先由 v14 的 exact enumerator 生成世界，denom>8192 走 v14 回退（或可选 rollout）。
 4. **宏动作只做了安全闭包**。F 模式的 chord 宏没有实现：v14_engine 是无旗 NF 虚拟引擎，未模拟 flag/chord 动作层。
 5. **live 证据（后续补充）**：NF 102/150=68.0%、F 97/150=64.67%，合计 199/300；是不同随机盘上的新样本，不能与 v14 旧样本作因果比较。独立截图审计纠正了 5 个被记录为胜的红爆负局。没有刷新最快 High Score。
-6. 时间上限是墙钟约束，会在慢机器/并发时产生不同的节点展开和中止 incumbent；两次同种子 400 局均为 168 胜，但个别胜负可因墙钟预算改变。
+6. 时间上限是实际耗时约束，会在慢机器/并发时产生不同的节点展开和中止 incumbent；两次同种子 400 局均为 168 胜，但个别胜负可因实际耗时预算改变。
 7. 数值稳定性：f64，比较 epsilon 1e-12；递归深度受最多格数（512）限制。
 
 ## 4. 主要文件
@@ -136,7 +136,7 @@ v15 运行：cfg_v15_expert_anytime.json（无 rollout、commit budget incumbent
 - v15_planner.py — 世界枚举/向量化打包、AnytimeEndgamePlanner、solve_exact。
 - v15_rollout.py — fast_sample_worlds、posterior_sample_solve。
 - v15_policy.py — choose_guess_v15 + v14 transparent fallback。
-- v15_engine.py / v15_eval.py / v15_player.py — v15 无头评测与 telemetry 接入。
+- v15_engine.py / v15_eval.py / v15_player.py — v15 离线评测与 telemetry 接入。
 - cfg_v15_{beginner,intermediate,expert}.json — 默认配置；cfg_v15_expert_anytime.json、cfg_v15_expert_commit_exact.json、cfg_v15_expert_rollout.json — 消融臂。
 - validate_v15.py、verify_v15.py、build_v15_metrics.py — 验证/汇总脚本。
 - report_assets/v15_metrics.json、v15_equivalence.json、v15_verify.txt — 汇总证据。

@@ -92,7 +92,7 @@
 
 ### 2.3 适用范围
 
-**能做**：标准 8 邻域矩形扫雷（≤512 格，8×8/16×16/16×30 及自定义小盘）的精确闭包、精确后验、≤8192 world 的精确/anytime POMDP、NF 与 F 两种动作模式、无头同种子评测与实盘播放、完整遥测/截图审计。
+**能做**：标准 8 邻域矩形扫雷（≤512 格，8×8/16×16/16×30 及自定义小盘）的精确闭包、精确后验、≤8192 world 的精确/anytime POMDP、NF 与 F 两种动作模式、离线同种子评测与实盘播放、完整遥测/截图审计。
 
 **不能做（目前）**：>512 格盘面；>8192 world 的精确最优；真正 POMCP 树（当前采样层只是 sample-average，已证伪）；F 模式下 chord/flag 进入 planner（只在动作层）；速度/3BV/s 目标优化；开局优化（first 固定）；跨皮肤/跨平台感知；任意版本自动识别。
 
@@ -121,7 +121,7 @@
 - v15 的 42%（classic 首击只保一格安全）处在公开开源 CSP 求解器的同一水平带（38–46%），与 JSMinesweeper 的 classic 41% 基本持平，但没超过公开最好（46% / 45.6%）；modern 3×3 开局可到 ~54%，规则不同不能直接比。
 - 纯 CSP + 精确概率是当前主流强解；**把“小世界 POMDP 精确搜索”做进位并行、8192 worlds/0.5s 的 Rust 引擎是 v15 的独特工程贡献**（JSMinesweeper 的 brute-force 门槛是 750，v14 是 256）。
 - 端到端 RL/DQN/LLM 模型在 PopGym 之类的小盘上有研究，但全尺寸 Expert 上没有公开结果能超过 CSP 系；所以 v15 走符号推理路线是对的。
-- 速度方面：v15 胜局均值 Expert NF 21.6s / F 20.8s（玩家墙钟），本地 Arbiter 最快纪录仍是 v14 的 11.90s；v15 没破最快纪录，强在胜率而非 3BV/s。人类纪录仅作背景（[Kamil Murański Expert 31.133s](https://speeddemosarchive.com/Minesweeper.html)，全三档 [32.88s，2026](https://en.wikipedia.org/wiki/Minesweeper_(video_game))），计时口径完全不同，不可直接比较。
+- 速度方面：v15 胜局均值 Expert NF 21.6s / F 20.8s（玩家实际耗时），本地 Arbiter 最快纪录仍是 v14 的 11.90s；v15 没破最快纪录，强在胜率而非 3BV/s。人类纪录仅作背景（[Kamil Murański Expert 31.133s](https://speeddemosarchive.com/Minesweeper.html)，全三档 [32.88s，2026](https://en.wikipedia.org/wiki/Minesweeper_(video_game))），计时口径完全不同，不可直接比较。
 
 ---
 
@@ -164,7 +164,7 @@
 
 ## 6. 能不能通过 harness 识别/适配网页上不同版本的扫雷？
 
-**短答：能，但不是“模型去识别”，而是“harness 适配”。** 决策核只吃 `(rows, cols, mines)` + `int8 grid`，与界面完全解耦；v15 现有的 `v15_engine.play_one` 就是无头 harness（直接吃 numpy grid，不依赖 Arbiter）。**真正需要重写的是感知层和动作层**，而且 `v15_player.py` 目前是 Arbiter 硬编码。
+**短答：能，但不是“模型去识别”，而是“harness 适配”。** 决策核只吃 `(rows, cols, mines)` + `int8 grid`，与界面完全解耦；v15 现有的 `v15_engine.play_one` 就是离线 harness（直接吃 numpy grid，不依赖 Arbiter）。**真正需要重写的是感知层和动作层**，而且 `v15_player.py` 目前是 Arbiter 硬编码。
 
 ### 6.1 现状：哪些是版本无关的，哪些是 Arbiter 专用
 

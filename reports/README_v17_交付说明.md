@@ -29,7 +29,7 @@ Minesweep_AI_v17/
 ```powershell
 $py = '<DSH>\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 Set-Location <Minesweep_AI_v17>
-# 无头虚拟评测
+# 离线虚拟评测
 & $py v17_eval.py --config cfg_v17_nf_expert.json --seeds 230000 230200 --workers 8 --out out.json
 # 固定棋盘离线基准（bench.py 自包含，任意位置可运行）
 & $py bench\bench.py --corpus expert_zero --boards 1000 --workers 4 --mode nf
