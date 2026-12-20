@@ -1,0 +1,27 @@
+name: smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install numpy
+
+      - name: Verify Rust planner binary
+        run: python bench/verify_v17_runtime.py
+
+      - name: Smoke benchmark (expert_safe, 20 boards)
+        run: python bench/bench.py --corpus expert_safe --boards 20 --workers 2 --mode nf --out smoke_out
+
+      - name: Assert no board errors
+        run: python -c "import json,glob,sys; rs=[json.loads(l) for f in glob.glob('smoke_out/*.jsonl') for l in open(f,encoding='utf-8') if l.strip()]; errs=[r for r in rs if r.get('error')]; print('boards',len(rs),'errors',len(errs)); sys.exit(1 if (len(rs)!=20 or errs) else 0)"
