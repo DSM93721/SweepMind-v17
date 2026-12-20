@@ -1,0 +1,15 @@
+{
+ "schema": "v17.1_efficiency_freeze/1",
+ "note": "v17.1 optional efficiency layer + reproduction reports (2026-12-20)",
+ "n_files": 8,
+ "files": {
+  "v17_efficiency.py": "8e8bb77faf3c73267fecc0b1493d1846baf7b58a8389ac59825806c9fbee2b82",
+  "v17_web_worker.py": "f490edf98dcae38009f199ba374d9972ef9010ada267eb1e51c33e163ce685bf",
+  "v17_player.py": "5e4efa7f93176920241351a78980a9389421a553ba5f7d2eb62b64fc3870bb95",
+  "cfg_v17_f_eff_expert.json": "91e9059e550e312f8d9ea7d3be8b2b3f8481196a12aaf7add211703ce8556d00",
+  "README.md": "486cfd320f478fc0e776ad360a69a22af68f8bd74b95d9e64244353c7fa7c03e",
+  "reports/REPORT_v17.1_efficiency.md": "31015f8c296c8e571a0b778ec93a2de909319c90bd11c85a15eea9c89fa3aaeb",
+  "reports/REPORT_v17.1_nf_1000.md": "bc0d10ffa55f272fbbd1870ad2590017af816dd5f8dc6e430a388d9ee39fea92",
+  "reports/RECORDS_v17.1_benchmark.md": "906f0610505407c98541e5b4f8f18a80078c82d3c25edbcfe19ff87349f1df0d"
+ }
+}

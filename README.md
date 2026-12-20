@@ -118,3 +118,8 @@ Set-Location <本目录>
 - 剩余可学 headroom ≈ +1.4pp（14 个结构化平局盘），其余负局多为信息论上的 50/50。
 
 详见 reports/ 目录内各 REPORT_*.md。
+
+## V17.1 复跑与可选效率层（2026-12-20）
+
+- NF 同语料 1000 盘复跑（4 个 expert 语料、0 error）：expert_zero 514 (51.4%)、expert_safe 356 (35.6%)、expert_rand_zero 511 (51.1%)、expert_rand_safe 358 (35.8%)。与已发布记录一致（±几盘为墙钟 deadline 抖动）。详见 reports/REPORT_v17.1_nf_1000.md、reports/RECORDS_v17.1_benchmark.md。
+- 新增**可选** `efficiency_mode`（默认关，胜率逻辑不变）：`"f_eff"` 是 DavidNHill EfficiencyHelper 的 flag-then-chord 移植（`v17_efficiency.py`）。无头 expert_rand_safe 200 盘：总动作 129.4 → 107.8（−16.7%/盘），胜率严格不变（结构等价 + 确定性 0 分歧）。**注意**：这是动作效率/3BV 改善，不是胜率或墙钟改善（求解器算力主导，且 wave 数增加）。配置：cfg_v17_f_eff_expert.json；报告：reports/REPORT_v17.1_efficiency.md。

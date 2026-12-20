@@ -46,6 +46,23 @@ def decide(req, params, spec):
     if opened >= target_safe: return {"kind": "win_confirm", "meta": {"opened": opened, "target_safe": target_safe}}
     safe, proven, cons = ss.logic_state(g)
     if isinstance(cons, str): return {"kind": "contradiction", "meta": {"detail": cons}}
+    # v17.1 efficiency layer (opt-in, default off).  Win rate is unchanged by construction:
+    # these branches only re-encode the same provably-safe/proven cells as flag+chord vs click.
+    eff_mode = params.get("efficiency_mode")
+    if eff_mode == "f_eff":
+        from v17_efficiency import best_chord, order_safe_3bv
+        best = best_chord(g, proven, flagged)
+        if best is not None:
+            net, r, c, mf, sh = best
+            if mf:
+                return {"kind": "flag_wave", "cells": jcells(mf), "meta": {"proven": len(proven), "efficiency": "f_eff"}}
+            return {"kind": "chord_wave", "cells": jcells([(r, c)]), "targets": len(sh), "meta": {"efficiency": "f_eff"}}
+        if safe:
+            return {"kind": "logic_wave", "cells": jcells(order_safe_3bv(safe, proven, g)), "meta": {"efficiency": "f_eff"}}
+    elif eff_mode == "nf_3bv":
+        from v17_efficiency import order_safe_3bv
+        if safe:
+            return {"kind": "logic_wave", "cells": jcells(order_safe_3bv(safe, proven, g)), "meta": {"efficiency": "nf_3bv"}}
     if flag_mode:
         todo = [q for q in sorted(proven) if q not in flagged]
         if todo: return {"kind": "flag_wave", "cells": jcells(todo), "meta": {"proven": len(proven)}}

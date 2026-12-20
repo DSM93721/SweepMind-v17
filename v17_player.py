@@ -79,6 +79,7 @@ class Runner:
         self.quiet_s=float(params.get('quiet_s',0.18))
         self.solve_budget=float(params.get('time_budget',1.5))
         self.flag_mode=bool(params.get('flag_mode',False))
+        self.efficiency_mode=params.get('efficiency_mode')
         self.chord_enabled=bool(params.get('chord_enabled',True))
         self.flag_settle_s=float(params.get('flag_settle_s',0.012))
     def ev(self,typ,**kw):
@@ -175,6 +176,37 @@ class Runner:
                     if st=='loss': result='loss'; g=gg; break
                     if st=='normal': g=gg; continue
                     result='error'; err='logic contradiction'; break
+                if self.efficiency_mode=='f_eff':
+                    from v17_efficiency import best_chord, order_safe_3bv
+                    _best=best_chord(g,proven,flagged)
+                    if _best is not None:
+                        _net,rr,cc,mf,sh=_best
+                        if mf:
+                            _tk=time.perf_counter()
+                            for _a,_b in mf: self.io.right_click_cell(_a,_b)
+                            flagged.update(mf); flags_made+=len(mf); time.sleep(self.flag_settle_s)
+                            _act={'kind':'flag_wave','cells':[[int(_a),int(_b)] for _a,_b in mf],'clicks':len(mf),'click_s':round(time.perf_counter()-_tk,5)}
+                            actions.append(_act); self.ev('action',game=self.game_seq,**_act)
+                        _tk=time.perf_counter(); self.io.chord_cell(rr,cc); chord_actions+=1; chord_targets+=len(sh)
+                        arr2,g2,wc=self.wait_change(g,timeout=.8+.02*len(sh)); _click_dt=time.perf_counter()-_tk
+                        _act={'kind':'chord_wave','clicks':1,'targets':len(sh),'click_s':round(_click_dt,5),'wait_s':round(wc['accept']-_tk,5)}
+                        actions.append(_act); self.ev('action',game=self.game_seq,**_act)
+                        if wc.get('first_target') is not None and first_target_t is None: first_target_t=wc['first_target']
+                        if arr2 is None or np.array_equal(g2,g): result='error'; err='f_eff chord no change'; g=g2 if g2 is not None else g; break
+                        if self.io.dismiss_popups():
+                            time.sleep(.02); self.io.front(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                        g=g2; continue
+                    if safe:
+                        cells=order_safe_3bv(safe,proven,g); _a=len(cells); safe_clicks+=_a; _tk=time.perf_counter()
+                        for rr,cc in cells: self.io.click_cell(rr,cc)
+                        arr2,g2,wc=self.wait_change(g,timeout=.8+.02*_a); _click_dt=time.perf_counter()-_tk
+                        _act={'kind':'logic_wave','clicks':_a,'click_s':round(_click_dt,5),'wait_s':round(wc['accept']-_tk,5)}
+                        actions.append(_act); self.ev('action',game=self.game_seq,**_act)
+                        if wc.get('first_target') is not None and first_target_t is None: first_target_t=wc['first_target']
+                        if arr2 is None or np.array_equal(g2,g): result='error'; err='f_eff logic no change'; g=g2 if g2 is not None else g; break
+                        if self.io.dismiss_popups():
+                            time.sleep(.02); self.io.front(); arr2=self.io.board.grab(); g2=classify_board(arr2,rows,cols)
+                        g=g2; continue
                 if self.flag_mode:
                     todo=[q for q in sorted(proven) if q not in flagged]
                     if todo:
