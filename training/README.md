@@ -52,6 +52,7 @@ for the recorded best epoch / metrics).
 ## What is NOT here
 
 - Weights themselves are at the repository root (unchanged; MIT).
+- `scripts/exact_solver.py` (v1-era exact posterior helper) is included so `gen_v2_dataset.py` imports resolve against the repo's `sweep_solver.py`.
 - Raw on-policy rollout pickles (`onpolicy_*.pkl.gz`, `v12_3_new_rollouts.pkl.gz`) and the
   v3 experiment matrix (v3a/v3b/v3c variants beyond the final v3c_flat_bp) are not included —
   they are large and only needed to rebuild the datasets from scratch.
