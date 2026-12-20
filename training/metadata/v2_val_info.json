@@ -1,0 +1,202 @@
+[
+  {
+    "seed": 20002,
+    "result": "loss",
+    "blocks": 28,
+    "rows": 2283,
+    "decisions": 28,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 5.175601959228516
+  },
+  {
+    "seed": 20003,
+    "result": "loss",
+    "blocks": 16,
+    "rows": 1016,
+    "decisions": 16,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 5.5015869140625
+  },
+  {
+    "seed": 20001,
+    "result": "loss",
+    "blocks": 27,
+    "rows": 2326,
+    "decisions": 27,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 5.63616681098938
+  },
+  {
+    "seed": 20000,
+    "result": "loss",
+    "blocks": 33,
+    "rows": 3119,
+    "decisions": 33,
+    "guesses": 11,
+    "fallback": 0,
+    "duration": 9.80674934387207
+  },
+  {
+    "seed": 20004,
+    "result": "loss",
+    "blocks": 5,
+    "rows": 314,
+    "decisions": 5,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 5.115593194961548
+  },
+  {
+    "seed": 20006,
+    "result": "loss",
+    "blocks": 23,
+    "rows": 1951,
+    "decisions": 23,
+    "guesses": 3,
+    "fallback": 0,
+    "duration": 5.086578845977783
+  },
+  {
+    "seed": 20005,
+    "result": "loss",
+    "blocks": 2,
+    "rows": 48,
+    "decisions": 2,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 5.332584381103516
+  },
+  {
+    "seed": 20009,
+    "result": "loss",
+    "blocks": 6,
+    "rows": 576,
+    "decisions": 6,
+    "guesses": 2,
+    "fallback": 0,
+    "duration": 0.32499170303344727
+  },
+  {
+    "seed": 20007,
+    "result": "loss",
+    "blocks": 8,
+    "rows": 453,
+    "decisions": 8,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 4.487545728683472
+  },
+  {
+    "seed": 20011,
+    "result": "loss",
+    "blocks": 23,
+    "rows": 1382,
+    "decisions": 23,
+    "guesses": 6,
+    "fallback": 0,
+    "duration": 4.793552398681641
+  },
+  {
+    "seed": 20008,
+    "result": "loss",
+    "blocks": 23,
+    "rows": 1378,
+    "decisions": 23,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 6.84653902053833
+  },
+  {
+    "seed": 20013,
+    "result": "loss",
+    "blocks": 12,
+    "rows": 1152,
+    "decisions": 12,
+    "guesses": 2,
+    "fallback": 0,
+    "duration": 1.3529925346374512
+  },
+  {
+    "seed": 20010,
+    "result": "loss",
+    "blocks": 29,
+    "rows": 1856,
+    "decisions": 29,
+    "guesses": 3,
+    "fallback": 0,
+    "duration": 6.464551687240601
+  },
+  {
+    "seed": 20012,
+    "result": "loss",
+    "blocks": 22,
+    "rows": 1297,
+    "decisions": 22,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 5.389562129974365
+  },
+  {
+    "seed": 20014,
+    "result": "loss",
+    "blocks": 4,
+    "rows": 384,
+    "decisions": 4,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 3.314561605453491
+  },
+  {
+    "seed": 20016,
+    "result": "loss",
+    "blocks": 3,
+    "rows": 288,
+    "decisions": 3,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 5.2065958976745605
+  },
+  {
+    "seed": 20015,
+    "result": "loss",
+    "blocks": 10,
+    "rows": 558,
+    "decisions": 10,
+    "guesses": 1,
+    "fallback": 0,
+    "duration": 5.693560838699341
+  },
+  {
+    "seed": 20018,
+    "result": "loss",
+    "blocks": 5,
+    "rows": 350,
+    "decisions": 5,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 5.493587255477905
+  },
+  {
+    "seed": 20017,
+    "result": "loss",
+    "blocks": 15,
+    "rows": 1440,
+    "decisions": 17,
+    "guesses": 2,
+    "fallback": 2,
+    "duration": 11.29720664024353
+  },
+  {
+    "seed": 20019,
+    "result": "loss",
+    "blocks": 36,
+    "rows": 3407,
+    "decisions": 43,
+    "guesses": 0,
+    "fallback": 0,
+    "duration": 10.100213289260864
+  }
+]

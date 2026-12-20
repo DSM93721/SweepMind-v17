@@ -1,0 +1,14 @@
+{
+  "n_states": 1518,
+  "n_rows": 504180,
+  "n_features": 29,
+  "train_seeds": [
+    110000,
+    110300
+  ],
+  "val_seeds": [
+    110300,
+    110400
+  ],
+  "elapsed_s": 135.0
+}

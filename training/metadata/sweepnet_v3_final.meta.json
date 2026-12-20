@@ -1,0 +1,175 @@
+{
+  "history": [
+    {
+      "epoch": 0,
+      "train_wbce": 0.59528,
+      "val_auc": 0.56816,
+      "val_soft_bce": 0.51423,
+      "val_brier_soft": 0.00616,
+      "val_mae_soft": 0.04258,
+      "val_top1_true_p": 0.16844,
+      "val_top1_mine": 0.20312,
+      "val_top1_regret": 0.12459
+    },
+    {
+      "epoch": 1,
+      "train_wbce": 0.5121,
+      "val_auc": 0.56955,
+      "val_soft_bce": 0.51042,
+      "val_brier_soft": 0.00484,
+      "val_mae_soft": 0.03667,
+      "val_top1_true_p": 0.15554,
+      "val_top1_mine": 0.16667,
+      "val_top1_regret": 0.11169
+    },
+    {
+      "epoch": 2,
+      "train_wbce": 0.50826,
+      "val_auc": 0.57074,
+      "val_soft_bce": 0.50906,
+      "val_brier_soft": 0.00433,
+      "val_mae_soft": 0.03373,
+      "val_top1_true_p": 0.15452,
+      "val_top1_mine": 0.14583,
+      "val_top1_regret": 0.11067
+    },
+    {
+      "epoch": 3,
+      "train_wbce": 0.50647,
+      "val_auc": 0.57283,
+      "val_soft_bce": 0.50831,
+      "val_brier_soft": 0.00408,
+      "val_mae_soft": 0.03205,
+      "val_top1_true_p": 0.14685,
+      "val_top1_mine": 0.13542,
+      "val_top1_regret": 0.103
+    },
+    {
+      "epoch": 4,
+      "train_wbce": 0.5054,
+      "val_auc": 0.57459,
+      "val_soft_bce": 0.50794,
+      "val_brier_soft": 0.00401,
+      "val_mae_soft": 0.03169,
+      "val_top1_true_p": 0.1418,
+      "val_top1_mine": 0.13542,
+      "val_top1_regret": 0.09795
+    },
+    {
+      "epoch": 5,
+      "train_wbce": 0.50474,
+      "val_auc": 0.57502,
+      "val_soft_bce": 0.50763,
+      "val_brier_soft": 0.00389,
+      "val_mae_soft": 0.03064,
+      "val_top1_true_p": 0.14176,
+      "val_top1_mine": 0.14062,
+      "val_top1_regret": 0.09791
+    },
+    {
+      "epoch": 6,
+      "train_wbce": 0.50427,
+      "val_auc": 0.57572,
+      "val_soft_bce": 0.50747,
+      "val_brier_soft": 0.00384,
+      "val_mae_soft": 0.0303,
+      "val_top1_true_p": 0.14176,
+      "val_top1_mine": 0.14583,
+      "val_top1_regret": 0.09791
+    },
+    {
+      "epoch": 7,
+      "train_wbce": 0.50397,
+      "val_auc": 0.57593,
+      "val_soft_bce": 0.50735,
+      "val_brier_soft": 0.0038,
+      "val_mae_soft": 0.0301,
+      "val_top1_true_p": 0.1399,
+      "val_top1_mine": 0.14583,
+      "val_top1_regret": 0.09605
+    },
+    {
+      "epoch": 8,
+      "train_wbce": 0.50375,
+      "val_auc": 0.57635,
+      "val_soft_bce": 0.50726,
+      "val_brier_soft": 0.00377,
+      "val_mae_soft": 0.02983,
+      "val_top1_true_p": 0.13902,
+      "val_top1_mine": 0.14062,
+      "val_top1_regret": 0.09517
+    },
+    {
+      "epoch": 9,
+      "train_wbce": 0.5036,
+      "val_auc": 0.57624,
+      "val_soft_bce": 0.5072,
+      "val_brier_soft": 0.00375,
+      "val_mae_soft": 0.02967,
+      "val_top1_true_p": 0.1365,
+      "val_top1_mine": 0.15104,
+      "val_top1_regret": 0.09265
+    },
+    {
+      "epoch": 10,
+      "train_wbce": 0.50349,
+      "val_auc": 0.57647,
+      "val_soft_bce": 0.50716,
+      "val_brier_soft": 0.00374,
+      "val_mae_soft": 0.02957,
+      "val_top1_true_p": 0.13672,
+      "val_top1_mine": 0.15104,
+      "val_top1_regret": 0.09287
+    },
+    {
+      "epoch": 11,
+      "train_wbce": 0.50341,
+      "val_auc": 0.57657,
+      "val_soft_bce": 0.50712,
+      "val_brier_soft": 0.00372,
+      "val_mae_soft": 0.02947,
+      "val_top1_true_p": 0.13672,
+      "val_top1_mine": 0.15104,
+      "val_top1_regret": 0.09287
+    },
+    {
+      "epoch": 12,
+      "train_wbce": 0.50336,
+      "val_auc": 0.57664,
+      "val_soft_bce": 0.5071,
+      "val_brier_soft": 0.00372,
+      "val_mae_soft": 0.02946,
+      "val_top1_true_p": 0.13641,
+      "val_top1_mine": 0.15104,
+      "val_top1_regret": 0.09256
+    },
+    {
+      "epoch": 13,
+      "train_wbce": 0.50332,
+      "val_auc": 0.5767,
+      "val_soft_bce": 0.50708,
+      "val_brier_soft": 0.00371,
+      "val_mae_soft": 0.0294,
+      "val_top1_true_p": 0.1374,
+      "val_top1_mine": 0.15625,
+      "val_top1_regret": 0.09355
+    },
+    {
+      "epoch": 14,
+      "train_wbce": 0.50329,
+      "val_auc": 0.57676,
+      "val_soft_bce": 0.50707,
+      "val_brier_soft": 0.00371,
+      "val_mae_soft": 0.02939,
+      "val_top1_true_p": 0.1374,
+      "val_top1_mine": 0.15625,
+      "val_top1_regret": 0.09355
+    }
+  ],
+  "best_epoch": 12,
+  "best_val_top1_true_p": 0.13641,
+  "feedback": "state",
+  "features": 73,
+  "elapsed_s": 85.74,
+  "seed": 11
+}

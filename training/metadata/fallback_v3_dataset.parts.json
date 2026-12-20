@@ -1,0 +1,18 @@
+[
+  {
+    "part": 0,
+    "rows": 121442,
+    "states": 412,
+    "seeds": 167,
+    "label_file": "_work/fallback_labels_94000_95000.npz",
+    "state_offset": 0
+  },
+  {
+    "part": 1,
+    "rows": 183183,
+    "states": 594,
+    "seeds": 263,
+    "label_file": "_work/fallback_labels_95000_97000.npz",
+    "state_offset": 412
+  }
+]
