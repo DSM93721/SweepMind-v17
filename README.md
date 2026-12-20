@@ -52,7 +52,7 @@ $py = "<python with numpy/pillow>"
 一个在 **Minesweeper Arbiter 0.52.3** 上做过真机验证的扫雷自动求解器。
 它不是单一神经网络，而是 **精确约束推理 + 精确后验概率 + Rust anytime-POMDP 残局规划 + 小 MLP 兜底** 的混合求解系统。
 
-## 一句话结论
+## 总结
 
 - 仓库内置固定语料（bench/corpus/，各 1000 盘）：expert_zero 51.0%（510）、expert_safe 35.6%（356）；
   初级 ~97.5%、中级 ~88.1%、无猜题集（easy/hard_ng）100%。
@@ -121,5 +121,5 @@ Set-Location <本目录>
 
 ## V17.1 复跑与可选效率层（2026-12-20）
 
-- NF 同语料 1000 盘复跑（4 个 expert 语料、0 error）：expert_zero 514 (51.4%)、expert_safe 356 (35.6%)、expert_rand_zero 511 (51.1%)、expert_rand_safe 358 (35.8%)。与已发布记录一致（±几盘为墙钟 deadline 抖动）。详见 reports/REPORT_v17.1_nf_1000.md、reports/RECORDS_v17.1_benchmark.md。
-- 新增**可选** `efficiency_mode`（默认关，胜率逻辑不变）：`"f_eff"` 是 DavidNHill EfficiencyHelper 的 flag-then-chord 移植（`v17_efficiency.py`）。无头 expert_rand_safe 200 盘：总动作 129.4 → 107.8（−16.7%/盘），胜率严格不变（结构等价 + 确定性 0 分歧）。**注意**：这是动作效率/3BV 改善，不是胜率或墙钟改善（求解器算力主导，且 wave 数增加）。配置：cfg_v17_f_eff_expert.json；报告：reports/REPORT_v17.1_efficiency.md。
+- NF 1000 盘复跑（4 个 expert 语料，0 error）：expert_zero 514 (51.4%)、expert_safe 356 (35.6%)、expert_rand_zero 511 (51.1%)、expert_rand_safe 358 (35.8%)；与已发布记录一致（差几盘是实际耗时抖动）。见 reports/REPORT_v17.1_nf_1000.md。
+- 新增可选 `efficiency_mode`（默认关）：`f_eff` 移植自 DavidNHill 的 flag-then-chord（v17_efficiency.py）。离线 200 盘 expert_rand_safe：总动作 129.4 → 107.8（−16.7%/盘），胜率不变；但实际耗时没变快。见 reports/REPORT_v17.1_efficiency.md。

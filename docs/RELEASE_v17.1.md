@@ -32,11 +32,11 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 
 ## 中文说明
 
-- **V17 是什么**：用「精确概率 + anytime-POMDP 残局搜索 + 校准兜底」来下标准扫雷的一套自动求解器。
-- **修了一个隐蔽问题**：公开快照里一旦缺 `sweep_core.dll`，规划器会悄悄退回低配路径，成绩就不准了。现在 `bench.py` 一开跑就检查，缺 DLL 直接报错，不再静默降级。
-- **两套题集分开看**：仓库自带的题集和官方 BoardHunter 题集不能混着比，文档里已经分开写；顺带修正了 511/1000 = 51.1% 的舍入。
-- **这次还加了**：QUICKSTART.md、requirements.txt、一个纯静态的 GitHub Pages 回放 demo（docs/demo/）、Windows CI 冒烟流程。
-- **成绩**：仓库自带题集上 expert_zero 51.0%（510）、expert_safe 35.6%（356）；新抽的 10,000 盘留出集：expert_safe 36.29%（95% Wilson 35.35–37.24）、expert_zero 50.45%（49.47–51.43），0 报错。
+- **V17 干什么的**：靠精确概率 + anytime-POMDP 残局搜索 + 校准兜底来自动下标准扫雷。
+- **修了一个隐蔽问题**：公开快照缺 `sweep_core.dll` 时，规划器会悄悄退回低配路径，成绩就不准了。现在 `bench.py` 开跑就检查，缺 DLL 直接报错。
+- **两套题集分开看**：仓库自带题集和官方 BoardHunter 题集不能混着比（文档已分开写）；顺带修正了 511/1000 = 51.1% 的舍入。
+- **新增**：QUICKSTART.md、requirements.txt、纯静态 GitHub Pages 回放 demo（docs/demo/）、Windows CI 冒烟流程。
+- **成绩**：仓库自带题集 expert_zero 51.0%（510）、expert_safe 35.6%（356）；新抽 10,000 盘留出集 expert_safe 36.29%、expert_zero 50.45%，0 报错。
 
 ---
 
@@ -51,16 +51,16 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 | expert_rand_zero | 511/1000 (51.1%) | 511 (51.1%) |
 | expert_rand_safe | 358/1000 (35.8%) | 360 (36.0%) |
 
-和已发布记录对得上：差的那几盘是 ExactBelief 用实际耗时当 deadline 带来的抖动，都在 Wilson 置信区间内。基线复现，胜率没有变化。
+和已发布记录对得上：差的那几盘是 ExactBelief 用实际耗时当 deadline 带来的抖动，都在 Wilson 区间内。基线复现，胜率没有变化。
 
 ### 新增可选的 efficiency_mode（默认关闭，不影响胜率）
 
-- `v17_efficiency.py`：只动「能 100% 确定」阶段的效率策略，思路来自 DavidNHill 的 EfficiencyHelper（先插旗再 chord，顺带用「先点零区」的点击顺序）。
-- `v17_web_worker.py` / `v17_player.py`：加了 `efficiency_mode` 开关（可选 `f_eff` / `nf_3bv`），默认关闭，原版行为不变。
-- `cfg_v17_f_eff_expert.json`：f_eff 的配置。
-- 离线跑 200 盘 expert_rand_safe：总动作数 129.4 → 107.8（每盘 −16.7%），胜率完全没变（结构上就等价，确定性重跑 0 分歧）；但**实际耗时没有变快**——求解器算力才是大头，而且 wave 数变多了。
+- `v17_efficiency.py`：只动「能 100% 确定」阶段的效率策略，思路来自 DavidNHill 的 EfficiencyHelper（先插旗再 chord，再加「先点零区」的点击顺序）。
+- `v17_web_worker.py` / `v17_player.py`：加 `efficiency_mode` 开关（`f_eff` / `nf_3bv`），默认关。
+- `cfg_v17_f_eff_expert.json`：f_eff 配置。
+- 离线跑 200 盘 expert_rand_safe：总动作数 129.4 → 107.8（−16.7%/盘），胜率不变（结构等价，确定性重跑 0 分歧）；但实际耗时没变快（求解器算力是大头，wave 数还变多了）。
 - 报告：`reports/REPORT_v17.1_efficiency.md`、`reports/REPORT_v17.1_nf_1000.md`、`reports/RECORDS_v17.1_benchmark.md`、`FREEZE_v17.1_efficiency.json`
 
 ### 回放 demo 重做
 
-- `docs/demo`：现在有 8 条 trace（7 胜 1 负），用 v17.1 的 worker 重新录制，页面标题也换成了 v17.1：https://dsm93721.github.io/SweepMind-v17/demo/
+- `docs/demo`：8 条 trace（7 胜 1 负），用 v17.1 worker 重录，标题也换成 v17.1：https://dsm93721.github.io/SweepMind-v17/demo/

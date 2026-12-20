@@ -2,7 +2,7 @@
 
 日期：2026-12-20 ｜ 范围：只动确定性动作层，不碰胜率主线（胜率严格不变，已验证）
 
-## 0. 一句话结论
+## 0. 总结
 
 把 DavidNHill/JSMinesweeper 的 `EfficiencyHelper` 两个思想（flag-then-chord 效率 + zero-first NF 排序）移植进 SweepMind v17.1，做成**可选** `efficiency_mode`（默认关闭，不动冻结版）。
 **每盘总鼠标动作数比当前 NF 少约 15%、比当前 F 少约 37%，胜率严格不变（结构等价 + 确定性 0 分歧验证）。**
