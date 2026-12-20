@@ -4,10 +4,11 @@ import hashlib, json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
-def sha(p):
-    h = hashlib.sha256()
-    h.update(p.read_bytes())
-    return h.hexdigest()
+def sha(p, norm=False):
+    b = p.read_bytes()
+    if norm:
+        b = b.replace(b"\r\n", b"\n")
+    return hashlib.sha256(b).hexdigest()
 
 def main():
     man = (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
@@ -16,7 +17,8 @@ def main():
         h, rel = line.split(None, 1)
         p = HERE.parent / rel  # manifest paths are relative to repo root
         assert p.exists(), f"missing {rel}"
-        assert sha(p) == h, f"hash mismatch {rel}"
+        # Windows checkouts with core.autocrlf=true turn LF into CRLF for text files
+        assert sha(p) == h or sha(p, norm=True) == h, f"hash mismatch {rel}"
     print("MANIFEST OK:", len(man), "files")
     try:
         import numpy as np
