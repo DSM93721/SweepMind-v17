@@ -1,5 +1,7 @@
 # Release v17.1 — frozen V17 + reproducibility fix + docs/CI refresh
 
+> 🎮 **在线试玩 / Play in browser**：<https://dsm93721.github.io/SweepMind-v17/play/> · 📺 **回放 demo**：<https://dsm93721.github.io/SweepMind-v17/demo/> · 🏠 **入口页**：<https://dsm93721.github.io/SweepMind-v17/>
+>
 > 中文说明在文末。
 
 ## What changed since v17.0
@@ -64,3 +66,35 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 ### 回放 demo 重做
 
 - `docs/demo`：8 条 trace（7 胜 1 负），用 v17.1 worker 重录，标题也换成 v17.1：https://dsm93721.github.io/SweepMind-v17/demo/
+
+---
+
+## 2026-12-21 更新：可玩的扫雷引擎（`docs/play/`）—— 实时数值 + 白话解释 + 上一步/下一步复盘
+
+**在线（GitHub Pages，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>**
+本地直接打开 `docs/play/index.html` 即可（核心在 `docs/play/sweepmind.js`，纯前端、零依赖、无后端）。
+
+### 是什么
+
+一个**浏览器里开箱即用的完整扫雷游戏引擎 + SweepMind 核心求解器**：
+
+- 🎮 **自己玩**：左键翻开 / 右键插旗 / 中键或点数字 chord；三档难度（初级 9×9·10 雷、中级 16×16·40 雷、高级 30×16·99 雷）；首击「3×3 安全区」或「仅首格安全」可切换。
+- 💡 **提示**：高亮 SweepMind 的最优步（有必安全格 → 全部翻开；否则 pmin 最小格）。
+- 🤖 **SweepMind 自动**：一步步自己通关，速度可调，带行动日志。
+- 🧮 **揭示每格精确踩雷概率**：开启「显示概率 %」后，每个隐藏格直接标出百分比（绿→红热度色）；悬停显示「第 r 行 第 c 列 · 踩雷概率 8.3%（在 2.3×10¹² 种一致方案里）」。
+- 📊 **随局面实时更新的数值面板 + 白话解释**：已翻开/目标、剩余雷数、必安全格、必雷格、一致方案数 denom、最优格踩雷概率 pmin、3BV、决策类型、推理用时(ms) —— **每一项都配一句人话**（例：「一致方案数 = 和当前所有已翻开数字都吻合的布雷方式总数；越大越不确定」；「pmin = 当前最安全格子的踩雷概率，0% = 必安全，100% = 必雷」）。
+- 🧠 **「SweepMind 这一步」白话解读** + 术语表：如「逻辑推理 → 找到 3 个必安全格」「没有必安全格 → 猜 (4, 12)：踩雷概率 8.3%，在所有 2.3×10¹² 种一致方案里有 8.3% 这一格是雷」。
+- ↩️ **复盘（上一步 / 下一步）**：每个动作都存快照，`◀ 上一步` / `下一步 ▶` / `⏭ 最新`（键盘 ← →）逐帧回看；行动记录每一步带「第 N 步」标签；**复盘时计时器冻结在该步**，回到最新后再从快照时间续走（复盘耗时不计入游戏用时）。
+- 🏠 **入口页**：<https://dsm93721.github.io/SweepMind-v17/> 现为「🎮 试玩 / 📺 回放」双入口落地页；`docs/demo/` 回放页也加了白话术语解释与试玩入口。
+
+### 求解器范围（诚实边界）
+
+`docs/play/sweepmind.js` 是 v17 核心的 **JS 移植**：`sweep_solver.logic_state`（单点 + 子集消去 + 全局雷数）+ `v11_belief.ExactBelief`（约束连通分量枚举 + 自由格组合数卷积 → 每格精确边际概率）+ pmin 最小概率猜测。
+**不含** Rust anytime-POMDP 规划器与校准 MLP 兜底（那是完整 v17 求解器的加分项）—— 所以它是一个「可玩、可解释、概率精确」的核心演示，而不是完整 v17 的替代品。
+
+### 验证
+
+- **逐状态交叉验证**：JS `ExactBelief` vs Python `v11_belief.ExactBelief`，25 个猜测状态（denom 最大 ~1e104）每格概率最大绝对误差 **4.16e-16**。
+- **自动对弈 n=200 盘**（随机首击、NF、无 efficiency 模式）：beginner zero **98.0%**、intermediate zero **84.0%**、expert safe **36.0%**、expert zero **54.0%**；fallback 约 0 次/盘。
+- 脚本：`tools/test_play_solver.js`、`tools/crosscheck_js_py.py`。
+

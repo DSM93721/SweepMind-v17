@@ -19,6 +19,11 @@ expert_safe 36.29% [35.35, 37.24], expert_zero 50.45% [49.47, 51.43], with 0 err
 Chart: `assets/benchmark_comparison.svg`. Code:
 https://github.com/DSM93721/SweepMind-v17
 
+🎮 **Play in browser (zero install):** https://dsm93721.github.io/SweepMind-v17/play/ — a full
+Minesweeper engine with SweepMind hints / auto-play, **exact per-cell mine probabilities**, live
+plain-language metrics (safe cells, consistent worlds, pmin, 3BV…) and step-by-step review
+(prev/next, arrow keys). Replay demo: https://dsm93721.github.io/SweepMind-v17/demo/
+
 ---
 
 ## 中文摘要
@@ -28,3 +33,7 @@ SweepMind V17 是混合扫雷求解器：确定性约束闭包 + 精确概率推
 求解器之间（expert_zero 51.0% / expert_safe 35.6%）；新 10,000 盘留出集给出 95% Wilson 区间
 (safe 36.29% [35.35, 37.24]，zero 50.45% [49.47, 51.43]，0 错误)。仓库：
 https://github.com/DSM93721/SweepMind-v17
+
+🎮 **在线试玩**：https://dsm93721.github.io/SweepMind-v17/play/ —— 浏览器里零安装的扫雷引擎
+（SweepMind 提示 / 自动通关、每格精确踩雷概率、实时数值 + 白话解释、上一步/下一步复盘）；
+回放 demo：https://dsm93721.github.io/SweepMind-v17/demo/
