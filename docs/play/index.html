@@ -275,6 +275,7 @@
       startedAt: game.startedAt, endedAt: game.endedAt,
       exposedMine: game.exposedMine, threeBV: game.threeBV,
       flagCount: game.flagCount, firstMode: game.firstMode,
+      elapsed: elapsed(),
       lastCells: Array.from(lastCells), hintCells: Array.from(hintCells)
     };
   }
@@ -300,7 +301,15 @@
   function gotoLatest() {
     histPos = history.length - 1;
     restoreSnap(history[histPos]);
+    resumeClockFromLatest();
     renderAll();
+  }
+  // 从复盘回到「最新一步」时，把计时器接回最新快照的时间 —— 复盘期间不计时。
+  function resumeClockFromLatest() {
+    var last = history[history.length - 1];
+    if (last && last.elapsed != null && timerStart != null && game.state === 'playing') {
+      timerStart = performance.now() - last.elapsed * 1000;
+    }
   }
   function undoStep() {
     if (histPos <= 0) { log('已在最前面（第 0 步）。', 0); return; }
@@ -314,6 +323,7 @@
     stopAuto();
     histPos++;
     restoreSnap(history[histPos]);
+    if (!inReview()) resumeClockFromLatest();
     renderAll();
   }
 
@@ -478,9 +488,14 @@
 
   // ---------- timers ----------
   function elapsed() {
+    // 复盘（看历史快照）时计时器冻结在该步；只有「最新一步」才继续走，且复盘期间不计时。
+    if (inReview() && history[histPos] && history[histPos].elapsed != null) return history[histPos].elapsed;
     if (!timerStart) return 0;
-    var end = (game.state === 'won' || game.state === 'lost') && game.endedAt != null ? game.endedAt : performance.now();
-    return Math.max(0, (end - timerStart) / 1000);
+    if (game.state === 'won' || game.state === 'lost') {
+      var last = history[history.length - 1];
+      if (last && last.elapsed != null) return last.elapsed;
+    }
+    return Math.max(0, (performance.now() - timerStart) / 1000);
   }
   function updateTimer() {
     timerEl.textContent = '⏱ ' + elapsed().toFixed(1) + ' s';
