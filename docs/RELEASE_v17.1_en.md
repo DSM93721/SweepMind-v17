@@ -74,6 +74,7 @@ Consistent with the published record: the few-board differences come from ExactB
 **Play (GitHub Pages, zero install): <https://dsm93721.github.io/SweepMind-v17/play/>**
 English page: <https://dsm93721.github.io/SweepMind-v17/play/index_en.html>
 Or open `docs/play/index.html` locally (core in `docs/play/sweepmind.js`; pure front-end, zero dependencies, no backend).
+**⬇ Offline package**: `SweepMind-Play-v17.1.zip` — [release asset](https://github.com/DSM93721/SweepMind-v17/releases/download/v17.1/SweepMind-Play-v17.1.zip) · [Pages mirror](https://dsm93721.github.io/SweepMind-v17/download/SweepMind-Play-v17.1.zip) — unzip and double-click `index.html`; works offline; 100% client-side, no network requests (privacy-scanned: no local paths / usernames / emails / tokens).
 
 ### What it is
 

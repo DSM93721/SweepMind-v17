@@ -26,6 +26,16 @@
 🌐 **English version of the play page**：<https://dsm93721.github.io/SweepMind-v17/play/index_en.html>（页头 🌐 中文 / English 可切换；本地为 `docs/play/index_en.html`）。
 📄 **Release notes**：[docs/RELEASE_v17.1.md](docs/RELEASE_v17.1.md) · [English](docs/RELEASE_v17.1_en.md)
 
+### ⬇ 下载离线包 / Download the offline package
+
+想直接下载来玩 → **`SweepMind-Play-v17.1.zip`**（约 30 KB，解压即玩）：
+
+- **GitHub Release 附件**：<https://github.com/DSM93721/SweepMind-v17/releases/download/v17.1/SweepMind-Play-v17.1.zip>（[Release v17.1](https://github.com/DSM93721/SweepMind-v17/releases/tag/v17.1) 的 **Assets** 里也能看到）
+- **Pages 镜像**：<https://dsm93721.github.io/SweepMind-v17/download/SweepMind-Play-v17.1.zip>（仓库路径 `docs/download/SweepMind-Play-v17.1.zip`）
+- **怎么玩**：解压 → 双击 `index.html`（中文）或 `index_en.html`（English）。免安装、免服务器、**断网可玩**。
+- **包内**：`index.html` · `index_en.html` · `sweepmind.js` · `README.md` · `LICENSE`（MIT）。
+- **隐私**：纯本地运行 —— 不发起任何网络请求、无统计、无 cookie / localStorage；包内不含本地路径 / 用户名 / 邮箱 / token（已扫描：唯一加载的资源是本地 `sweepmind.js`）。
+
 
 ## Results（成绩，含决定性同盘对照）
 

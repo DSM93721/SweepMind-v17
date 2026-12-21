@@ -75,6 +75,7 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 
 **在线（GitHub Pages，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>** · 🌐 英文版：<https://dsm93721.github.io/SweepMind-v17/play/index_en.html>（页头有 中文 / English 切换）
 本地直接打开 `docs/play/index.html` 即可（核心在 `docs/play/sweepmind.js`，纯前端、零依赖、无后端）。
+**⬇ 离线包**：`SweepMind-Play-v17.1.zip` — [Release 附件](https://github.com/DSM93721/SweepMind-v17/releases/download/v17.1/SweepMind-Play-v17.1.zip) · [Pages 镜像](https://dsm93721.github.io/SweepMind-v17/download/SweepMind-Play-v17.1.zip) —— 解压后双击 `index.html` 即可，离线可玩；纯本地、无网络请求（已做隐私扫描：无本地路径 / 用户名 / 邮箱 / token）。
 
 ### 是什么
 
