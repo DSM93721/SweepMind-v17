@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dsm93721.github.io/SweepMind-v17/sitemap.xml

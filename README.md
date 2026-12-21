@@ -7,6 +7,9 @@
 > **研究/论文/证据在 [SweepMind-R](https://github.com/DSM93721/SweepMind-R)** —— 本仓库是**模型代码侧**，
 > SweepMind-R 是**研究侧**（决定性同盘对照、论文、可复现证据）。两仓库互补，见文末「两个仓库的分工」。
 
+**关键词 / Keywords**：Minesweeper AI · Minesweeper solver · 扫雷 AI · 扫雷求解器 · 扫雷算法 · exact probability · POMDP · anytime planning · constraint satisfaction · game AI · Minesweeper Arbiter · benchmark
+
+
 ## Results（成绩，含决定性同盘对照）
 
 **内置固定语料**（bench/corpus/，各 1000 盘，可离线复现）：
@@ -81,3 +84,12 @@ Set-Location <本目录>
 **一句话结论**：zero 约定 SweepMind 与 DavidNHill 并列第一；safe 约定 DavidNHill 领先 +2.17pp（显著）；
 胜率主线已到信息论天花板，效率方向「选择性 chord」可再省 ~4%。详见
 [SweepMind-R](https://github.com/DSM93721/SweepMind-R)。
+
+## FAQ / 常见问题
+
+- **What is SweepMind? / 这是什么？** A hybrid **Minesweeper solver**: exact-probability inference + constraint closure + a Rust **anytime-POMDP** endgame planner, with a calibrated MLP fallback. 扫雷 AI 求解器：精确概率 + 约束闭包 + anytime-POMDP 残局规划。
+- **How strong is it? / 多强？** expert_zero **51.0%** (510/1000); expert_safe **35.6%** (356/1000); beginner ≈97.5%, intermediate ≈88.1%, no-guess 100%.
+- **Is it a neural network? / 是神经网络吗？** No — not a single model. The core is exact inference + search; small MLPs are only a calibrated fallback. 不是单一神经网络，核心是精确推理 + 搜索。
+- **How do I reproduce? / 怎么复现？** `python bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf`；or open the [live replay demo](docs/demo/index.html).
+- **Where is the research / paper? / 论文与证据在哪？** [SweepMind-R](https://github.com/DSM93721/SweepMind-R)（中英报告 + PAPER + 配对数据）。
+

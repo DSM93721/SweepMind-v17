@@ -2,10 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=./demo/">
-<title>SweepMind V17.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweepMind V17.1 — Minesweeper AI Solver | 扫雷 AI 求解器</title>
+<meta name="description" content="SweepMind V17.1 is a hybrid Minesweeper AI solver: exact-probability inference, constraint closure, and a Rust anytime-POMDP endgame planner. expert_zero 51.0%, expert_safe 35.6%. Live replay demo. 扫雷 AI 求解器：精确概率 + anytime-POMDP 规划。">
+<meta name="keywords" content="Minesweeper AI, Minesweeper solver, 扫雷 AI, 扫雷求解器, 扫雷算法, exact probability, POMDP, anytime planning, constraint satisfaction, game AI, Minesweeper Arbiter, benchmark">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://dsm93721.github.io/SweepMind-v17/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SweepMind V17.1 — Minesweeper AI Solver">
+<meta property="og:description" content="Exact-probability + anytime-POMDP Minesweeper solver. expert_zero 51.0%, expert_safe 35.6%. Live replay demo.">
+<meta property="og:url" content="https://dsm93721.github.io/SweepMind-v17/">
+<meta name="twitter:card" content="summary">
+<style>
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: #94a3b8; }
+  a { color: #60a5fa; }
+  ul { padding-left: 20px; }
+  .cta { display: inline-block; background: #1d4ed8; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 8px 8px 8px 0; }
+  .cta:hover { background: #2563eb; }
+</style>
 </head>
 <body>
-<p>Opening the <a href="./demo/">SweepMind V17.1 live replay demo</a>…</p>
+<div class="wrap">
+  <h1>SweepMind V17.1 — Minesweeper AI Solver</h1>
+  <p class="sub">扫雷 AI 求解器 · exact-probability inference + constraint closure + Rust anytime-POMDP</p>
+  <p><a class="cta" href="./demo/">▶ 看实机回放 Demo / Live replay</a>
+     <a class="cta" href="https://github.com/DSM93721/SweepMind-v17">GitHub · 模型代码</a>
+     <a class="cta" href="https://github.com/DSM93721/SweepMind-R">GitHub · 研究/论文</a></p>
+  <h2>结果 / Results</h2>
+  <ul>
+    <li><b>expert_zero</b>: 51.0% (510/1000) — 与 DavidNHill 同盘配对打平（McNemar p=0.50）</li>
+    <li><b>expert_safe</b>: 35.6% (356/1000) — DavidNHill 领先 +2.17pp（p=0.008）</li>
+    <li>beginner ≈ 97.5%, intermediate ≈ 88.1%, no-guess sets 100%</li>
+  </ul>
+  <p>混合求解器：精确概率推理 + 约束闭包 + anytime-POMDP 残局规划 + 校准 MLP 兜底，在 Minesweeper Arbiter 0.52.3 上实机验证。</p>
+  <p>阅读：<a href="https://github.com/DSM93721/SweepMind-R/blob/main/docs/REPORT_zh.md">中文研究报告</a> ·
+     <a href="https://github.com/DSM93721/SweepMind-R/blob/main/docs/REPORT_en.md">English report</a> ·
+     <a href="https://github.com/DSM93721/SweepMind-R/blob/main/docs/PAPER.md">Paper</a></p>
+  <p><a href="./demo/">进入 V17.1 实机回放 ▶</a></p>
+  <p class="sub"><small>关键词 / Keywords: Minesweeper AI, Minesweeper solver, 扫雷 AI, 扫雷求解器, exact probability, POMDP, anytime planning, constraint satisfaction, game AI, benchmark</small></p>
+</div>
 </body>
 </html>
