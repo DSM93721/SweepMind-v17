@@ -1,5 +1,7 @@
 # SweepMind — Minesweeper AI Solver (V17, frozen) · 扫雷 AI 求解器
 
+**🎮 在线试玩（浏览器直接玩，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>** · 📺 [回放 Demo](https://dsm93721.github.io/SweepMind-v17/demo/) · 🧠 [研究 / 论文](https://github.com/DSM93721/SweepMind-R)
+
 > **English** — SweepMind V17 is a hybrid **Minesweeper** solver built on **exact-probability**
 > inference, **constraint** closure, and a Rust **anytime-POMDP** endgame planner, verified against
 > **Minesweeper Arbiter 0.52.3** (MIT). It is not a single neural network.
@@ -13,7 +15,7 @@
 
 | 页面 | 说明 |
 |---|---|
-| **[🎮 试玩 · 互动游戏引擎](https://dsm93721.github.io/SweepMind-v17/play/)** | 浏览器里直接玩扫雷：自己玩 / SweepMind 提示 / SweepMind 自动通关 / 每格显示**精确踩雷概率**。右侧面板**随局面实时**显示必安全格、必雷格、一致方案数(denom)、pmin、3BV，并配白话解释。纯前端、零依赖。 |
+| **[🎮 试玩 · 互动游戏引擎](https://dsm93721.github.io/SweepMind-v17/play/)** | 浏览器里直接玩扫雷：自己玩 / SweepMind 提示 / SweepMind 自动通关 / 每格显示**精确踩雷概率**。右侧面板**随局面实时**显示必安全格、必雷格、一致方案数(denom)、pmin、3BV，并配白话解释；支持 **◀ 上一步 / 下一步 ▶ 复盘**（键盘 ← →）与行动记录「第 N 步」步数标记。纯前端、零依赖。 |
 | **[📺 回放 · 决策 Demo](https://dsm93721.github.io/SweepMind-v17/demo/)** | V17.1 真实求解器的决策回放（逐步看 pmin / denom / 是否由 planner 决定）。 |
 | **[🏠 页面导航](https://dsm93721.github.io/SweepMind-v17/)** | 两个页面的入口。 |
 

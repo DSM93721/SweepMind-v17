@@ -62,6 +62,8 @@
   #log { max-height: 230px; overflow: auto; font-size: 12.5px; line-height: 1.55; }
   #log div { padding: 2px 0; border-bottom: 1px dashed #1e293b; }
   #log .t { color: #64748b; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  #log .step { display:inline-block; background:#1d4ed8; color:#dbeafe; border-radius:4px; padding:0 5px; margin-right:5px; font-size:10.5px; font-weight:700; }
+  #stepInfo.review { color:#fbbf24; border-color:#a16207; }
   details.glossary summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #cbd5e1; }
   details.glossary { margin-top: 16px; }
   details.glossary p, details.glossary li { line-height: 1.7; font-size: 12.5px; color: #cbd5e1; }
@@ -98,11 +100,15 @@
       </select>
     </label>
     <button id="newBtn" class="primary">新游戏</button>
+    <button id="undoBtn" title="上一步（复盘）">◀ 上一步</button>
+    <button id="redoBtn" title="下一步（复盘）">下一步 ▶</button>
+    <button id="latestBtn" title="回到最新一步">⏭ 最新</button>
     <button id="hintBtn">💡 提示</button>
     <button id="autoBtn">🤖 SweepMind 自动</button>
     <label><input type="checkbox" id="probChk"> 显示概率 %</label>
     <label>速度 <input type="range" id="speed" min="0" max="100" value="55" style="width:80px"></label>
     <span class="spacer"></span>
+    <span class="pill" id="stepInfo">第 0 步</span>
     <span class="pill" id="timer">⏱ 0.0 s</span>
     <span class="pill" id="flagInfo">🚩 0</span>
   </section>
@@ -117,7 +123,8 @@
         <span class="swatch" style="background:#14532d"></span>概率低 → 安全
         <span class="swatch" style="background:#a16207;margin-left:8px"></span>中等
         <span class="swatch" style="background:#b91c1c;margin-left:8px"></span>高 → 危险
-        （开启「显示概率」后格子上的 % 就是踩雷概率）
+        （开启「显示概率」后格子上的 % 就是踩雷概率）<br>
+        复盘：<b>◀ 上一步</b> / <b>下一步 ▶</b>（键盘 ← →）逐帧回看，<b>⏭ 最新</b> 回到当前局面继续下棋；行动记录里每一步都标了「第 N 步」。
       </div>
     </div>
 
@@ -207,6 +214,10 @@
   var hoverIdx = -1;
   var logs = [];
   var timerStart = null, timerId = null;
+  var history = [], histPos = 0;   // 复盘历史：每个动作一个快照
+  var stepInfoEl = document.getElementById('stepInfo');
+  var undoBtn = document.getElementById('undoBtn');
+  var redoBtn = document.getElementById('redoBtn');
 
   // ---------- formatting helpers ----------
   function pct(p) {
@@ -237,18 +248,73 @@
   function el(sel) { return document.querySelector(sel); }
 
   // ---------- log ----------
-  function log(msg) {
+  function log(msg, step) {
     var t = timerStart ? ((performance.now() - timerStart) / 1000).toFixed(1) : '0.0';
-    logs.push({ t: t, msg: msg });
-    if (logs.length > 120) logs.shift();
+    logs.push({ t: t, step: (step == null ? null : step), msg: msg });
+    if (logs.length > 200) logs.shift();
     renderLog();
   }
   function renderLog() {
     var html = '';
     for (var i = logs.length - 1; i >= 0; i--) {
-      html += '<div><span class="t">' + logs[i].t + 's</span>' + logs[i].msg + '</div>';
+      var l = logs[i];
+      var stepTag = (l.step != null) ? '<span class="step">第 ' + l.step + ' 步</span>' : '';
+      html += '<div>' + stepTag + '<span class="t">' + l.t + 's</span>' + l.msg + '</div>';
     }
     logEl.innerHTML = html;
+  }
+
+  // ---------- history (undo / redo / review) ----------
+  function snapGame() {
+    return {
+      grid: Int8Array.from(game.grid),
+      mine: Uint8Array.from(game.mine),
+      adj: Int8Array.from(game.adj),
+      flag: Uint8Array.from(game.flag),
+      state: game.state, opened: game.opened,
+      startedAt: game.startedAt, endedAt: game.endedAt,
+      exposedMine: game.exposedMine, threeBV: game.threeBV,
+      flagCount: game.flagCount, firstMode: game.firstMode,
+      lastCells: Array.from(lastCells), hintCells: Array.from(hintCells)
+    };
+  }
+  function restoreSnap(s) {
+    game.grid = Int8Array.from(s.grid);
+    game.mine = Uint8Array.from(s.mine);
+    game.adj = Int8Array.from(s.adj);
+    game.flag = Uint8Array.from(s.flag);
+    game.state = s.state; game.opened = s.opened;
+    game.startedAt = s.startedAt; game.endedAt = s.endedAt;
+    game.exposedMine = s.exposedMine; game.threeBV = s.threeBV;
+    game.flagCount = s.flagCount; game.firstMode = s.firstMode;
+    lastCells = new Set(s.lastCells || []);
+    hintCells = new Set(s.hintCells || []);
+    analysis = solver.analyze(game.grid);
+  }
+  function pushHistory() {
+    history = history.slice(0, histPos + 1);
+    history.push(snapGame());
+    histPos = history.length - 1;
+  }
+  function inReview() { return histPos < history.length - 1; }
+  function gotoLatest() {
+    histPos = history.length - 1;
+    restoreSnap(history[histPos]);
+    renderAll();
+  }
+  function undoStep() {
+    if (histPos <= 0) { log('已在最前面（第 0 步）。', 0); return; }
+    stopAuto();
+    histPos--;
+    restoreSnap(history[histPos]);
+    renderAll();
+  }
+  function redoStep() {
+    if (histPos >= history.length - 1) { log('已是最新一步。', histPos); return; }
+    stopAuto();
+    histPos++;
+    restoreSnap(history[histPos]);
+    renderAll();
   }
 
   // ---------- new game ----------
@@ -259,8 +325,10 @@
     solver = new SM.SweepMindSolver(cfg.rows, cfg.cols, cfg.mines);
     analysis = null; hintCells = new Set(); lastCells = new Set(); hoverIdx = -1;
     logs = []; timerStart = null;
+    history = []; histPos = 0;
     log('新游戏：' + cfg.label + '。点击任意格子开始第一击（首击安全）。');
     analysis = solver.analyze(game.grid); // idle: all hidden, pmin = mines/cells
+    history = [snapGame()]; histPos = 0;
     renderAll();
     updateTimer();
   }
@@ -274,12 +342,14 @@
     lastCells = new Set([idx]);
     hintCells = new Set();
     var opened = res && res.openedNow != null ? res.openedNow : 0;
-    log('第一击 (' + rc[0] + ', ' + rc[1] + ') → 翻开 ' + opened + ' 格' + (game.state === 'won' ? ' 🎉' : ''));
     analysis = solver.analyze(game.grid);
+    pushHistory();
+    log('第一击 (' + rc[0] + ', ' + rc[1] + ') → 翻开 ' + opened + ' 格' + (game.state === 'won' ? ' 🎉' : ''), histPos);
     afterMove();
   }
 
   function leftClick(idx) {
+    if (inReview()) { log('复盘模式：当前第 ' + histPos + ' / ' + (history.length - 1) + ' 步。点「⏭ 最新」后可继续下棋。', histPos); return; }
     if (game.state === 'idle') { startAt(idx); return; }
     if (game.state !== 'playing') return;
     var v = game.grid[idx];
@@ -287,10 +357,11 @@
     if (v === -2) {
       var res = game.reveal(rc[0], rc[1]);
       lastCells = new Set([idx]); hintCells = new Set();
-      if (res.hitMine) log('💥 你点到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。');
-      else if (res.won) log('🎉 你通关了！');
-      else log('你翻开 (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。');
       analysis = solver.analyze(game.grid);
+      pushHistory();
+      if (res.hitMine) log('💥 你点到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。', histPos);
+      else if (res.won) log('🎉 你通关了！', histPos);
+      else log('你翻开 (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。', histPos);
       afterMove();
     } else if (v > 0) {
       chordAt(idx);
@@ -298,30 +369,36 @@
   }
 
   function chordAt(idx) {
+    if (inReview()) return;
     if (game.state !== 'playing') return;
     var rc = decode(idx);
     var res = game.chord(rc[0], rc[1]);
     if (!res.ok) return;
     lastCells = new Set([idx]); hintCells = new Set();
-    if (res.hitMine) log('💥 chord 踩到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。');
-    else if (res.won) log('🎉 通关！');
-    else log('chord (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。');
     analysis = solver.analyze(game.grid);
+    pushHistory();
+    if (res.hitMine) log('💥 chord 踩到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。', histPos);
+    else if (res.won) log('🎉 通关！', histPos);
+    else log('chord (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。', histPos);
     afterMove();
   }
 
   function rightClick(idx) {
+    if (inReview()) return;
     if (game.state === 'idle' || game.state !== 'playing') return;
     if (game.grid[idx] !== -2) return;
-    game.toggleFlag(decode(idx)[0], decode(idx)[1]);
+    var rc = decode(idx);
+    game.toggleFlag(rc[0], rc[1]);
+    pushHistory();
+    log((game.flag[idx] ? '🚩 插旗' : '🚩 取消旗') + ' (' + rc[0] + ', ' + rc[1] + ')。', histPos);
     renderAll();
   }
 
   function afterMove() {
     if (game.state !== 'playing') {
       stopAuto();
-      if (game.state === 'won') log('🎉 通关！用时 ' + elapsed().toFixed(1) + ' s。');
-      else if (game.state === 'lost') log('💥 踩雷 —— 游戏结束。');
+      if (game.state === 'won') log('🎉 通关！用时 ' + elapsed().toFixed(1) + ' s。', histPos);
+      else if (game.state === 'lost') log('💥 踩雷 —— 游戏结束。', histPos);
     }
     renderAll();
   }
@@ -333,6 +410,7 @@
   }
   function toggleAuto() {
     if (autoOn) { stopAuto(); return; }
+    if (inReview()) gotoLatest();
     if (game.state === 'won' || game.state === 'lost') { newGame(); }
     if (game.state === 'idle') {
       // pick a starting cell: centre for zero-start (nice opening), else random-ish
@@ -354,10 +432,10 @@
     if (!analysis) analysis = solver.analyze(game.grid);
     var ch = analysis && analysis.chosen;
     if (!ch) { stopAuto(); return; }
-    var cells = [];
+    var msg = '';
     if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
-      cells = ch.cells.filter(function (idx) { return game.grid[idx] === -2; });
-      log((ch.kind === 'safe' ? '🧩 逻辑推理' : '🧮 精确概率') + '：找到 ' + cells.length + ' 个必安全格 → 全部翻开。');
+      var cells = ch.cells.filter(function (idx) { return game.grid[idx] === -2; });
+      msg = (ch.kind === 'safe' ? '🧩 逻辑推理' : '🧮 精确概率') + '：找到 ' + cells.length + ' 个必安全格 → 全部翻开。';
       for (var k = 0; k < cells.length; k++) {
         if (game.state !== 'playing') break;
         var rc = decode(cells[k]);
@@ -368,23 +446,21 @@
       var rc2 = decode(ch.cell);
       var label = ch.kind === 'fallback' ? '兜底风险估计' : '精确概率';
       var extra = (ch.kind === 'guess' && analysis.denom != null) ? '（一致方案 ' + fmtBig(analysis.denom) + ' 种）' : '';
-      log('🎲 没有必安全格 → 猜 (' + rc2[0] + ', ' + rc2[1] + ')：' + label + ' ' + pct(ch.pmin) + extra);
+      msg = '🎲 没有必安全格 → 猜 (' + rc2[0] + ', ' + rc2[1] + ')：' + label + ' ' + pct(ch.pmin) + extra;
       game.reveal(rc2[0], rc2[1]);
       lastCells = new Set([ch.cell]);
     }
     hintCells = new Set();
     analysis = solver.analyze(game.grid);
-    if (game.state !== 'playing') {
-      stopAuto();
-      if (game.state === 'won') log('🎉 通关！用时 ' + elapsed().toFixed(1) + ' s。');
-      else if (game.state === 'lost') log('💥 踩雷 —— 游戏结束。');
-    }
-    renderAll();
+    pushHistory();
+    log(msg, histPos);
+    afterMove();
     if (autoOn && game.state === 'playing') autoTimer = setTimeout(autoStep, speedDelay());
   }
 
   // ---------- hint ----------
   function hint() {
+    if (inReview()) gotoLatest();
     if (game.state === 'idle') { log('先点击任意格子开始游戏吧。'); return; }
     if (game.state !== 'playing') return;
     analysis = solver.analyze(game.grid);
@@ -392,10 +468,10 @@
     if (!ch) return;
     hintCells = new Set(ch.cells || [ch.cell]);
     if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
-      log('💡 提示：有 ' + ch.cells.length + ' 个必安全格（高亮）。');
+      log('💡 提示：有 ' + ch.cells.length + ' 个必安全格（高亮）。', histPos);
     } else {
       var rc = decode(ch.cell);
-      log('💡 提示：没有必安全格。最安全的是 (' + rc[0] + ', ' + rc[1] + ')，踩雷概率 ' + pct(ch.pmin) + '。');
+      log('💡 提示：没有必安全格。最安全的是 (' + rc[0] + ', ' + rc[1] + ')，踩雷概率 ' + pct(ch.pmin) + '。', histPos);
     }
     renderAll();
   }
@@ -409,6 +485,18 @@
   function updateTimer() {
     timerEl.textContent = '⏱ ' + elapsed().toFixed(1) + ' s';
     flagInfoEl.textContent = '🚩 ' + (game ? game.flagCount : 0);
+  }
+  function updateStepInfo() {
+    if (!stepInfoEl) return;
+    if (inReview()) {
+      stepInfoEl.textContent = '复盘 第 ' + histPos + ' / ' + (history.length - 1) + ' 步';
+      stepInfoEl.classList.add('review');
+    } else {
+      stepInfoEl.textContent = '第 ' + histPos + ' 步';
+      stepInfoEl.classList.remove('review');
+    }
+    if (undoBtn) undoBtn.disabled = histPos <= 0;
+    if (redoBtn) redoBtn.disabled = histPos >= history.length - 1;
   }
 
   // ---------- rendering ----------
@@ -565,6 +653,7 @@
     renderLog();
     renderHover();
     updateTimer();
+    updateStepInfo();
   }
 
   // ---------- bind events ----------
@@ -602,6 +691,15 @@
   document.getElementById('hintBtn').addEventListener('click', hint);
   autoBtn.addEventListener('click', toggleAuto);
   probChk.addEventListener('change', renderBoard);
+  undoBtn.addEventListener('click', undoStep);
+  redoBtn.addEventListener('click', redoStep);
+  document.getElementById('latestBtn').addEventListener('click', gotoLatest);
+  window.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowLeft') { undoStep(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { redoStep(); e.preventDefault(); }
+  });
 
   setInterval(function () { if (game) updateTimer(); }, 100);
 
