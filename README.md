@@ -36,6 +36,8 @@
 - **包内**：`index.html` · `index_en.html` · `sweepmind.js` · `README.md` · `LICENSE`（MIT）。
 - **隐私**：纯本地运行 —— 不发起任何网络请求、无统计、无 cookie / localStorage；包内不含本地路径 / 用户名 / 邮箱 / token（已扫描：唯一加载的资源是本地 `sweepmind.js`）。
 
+📣 **还想发到更多平台？** 见 [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)：免费渠道清单（itch.io / Netlify / Cloudflare Pages / Vercel / HF Spaces / 社区…）× 我能自动化到哪一步 × 现成文案（itch.io / Show HN / Reddit / V2EX / 小众软件 / X）。
+
 
 ## Results（成绩，含决定性同盘对照）
 
