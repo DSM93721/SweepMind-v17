@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweepMind 扫雷引擎 · Minesweeper Engine</title>
+<style>
+  :root { --cell: 22px; --ok:#4ade80; --bad:#f87171; --muted:#94a3b8; --line:#1e293b; --panel:#0b1220; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Arial, sans-serif;
+         background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  a { color: #7dd3fc; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 18px 40px; }
+  header h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: .2px; }
+  header h1 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .tag { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; background:#111827;
+              border:1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .controls label { display:inline-flex; align-items:center; gap:5px; color:#cbd5e1; font-size:13px; }
+  select, button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px;
+                   padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  select:hover, button:hover { background: #334155; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #1d4ed8; border-color: #2563eb; }
+  button.primary:hover { background: #2563eb; }
+  .spacer { flex: 1; }
+  .pill { background:#111827; border:1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+  .layout { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .boardCol { flex: 0 0 auto; }
+  .side { flex: 1 1 340px; min-width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #111827; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; color: #cbd5e1; font-weight: 700; letter-spacing: .3px; }
+  .card h2 .hint { font-weight: 400; color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+  .scroll { overflow: auto; border: 1px solid #1e293b; border-radius: 8px; padding: 8px; background: #0b1220; }
+  .board { display: grid; gap: 2px; background: #0b1220; padding: 2px; width: max-content; }
+  .cell { width: var(--cell); height: var(--cell); display: flex; align-items: center; justify-content: center;
+          font-size: 12px; font-weight: 700; user-select: none; cursor: pointer; border-radius: 3px; line-height: 1; }
+  .hidden { background: #5b6b82; }
+  .hidden:hover { background: #7c8ca3; }
+  .open0 { background: #1f2937; cursor: default; }
+  .open { background: #1f2937; cursor: pointer; }
+  .n1 { color:#60a5fa; } .n2 { color:#4ade80; } .n3 { color:#f87171; } .n4 { color:#818cf8; }
+  .n5 { color:#f59e0b; } .n6 { color:#2dd4bf; } .n7 { color:#e5e7eb; } .n8 { color:#9ca3af; }
+  .flagged { background: #b45309; }
+  .exploded { background: #dc2626; }
+  .mine { background: #7f1d1d; }
+  .prob { font-size: 9.5px; font-weight: 700; color: #fff; }
+  .hl { outline: 2px solid #fbbf24; outline-offset: -2px; z-index: 1; }
+  .hint { box-shadow: inset 0 0 0 2px #38bdf8; }
+  .moveInfo { margin-top: 8px; font-size: 12.5px; color: #cbd5e1; min-height: 18px; }
+  .metrics { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .m { display: grid; grid-template-columns: 118px 1fr; gap: 2px 8px; padding: 5px 0; border-bottom: 1px dashed #1e293b; }
+  .m:last-child { border-bottom: 0; }
+  .m .lab { color: #94a3b8; font-size: 12px; }
+  .m .val { font-weight: 700; font-size: 13px; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+  .m .desc { grid-column: 2; color: #64748b; font-size: 11px; line-height: 1.45; }
+  .reason p { margin: 4px 0; line-height: 1.6; }
+  .reason .muted, .muted { color: #94a3b8; font-size: 12px; }
+  .reason b { color: #fff; }
+  .win { color: var(--ok); font-weight: 700; }
+  .loss { color: var(--bad); font-weight: 700; }
+  #log { max-height: 230px; overflow: auto; font-size: 12.5px; line-height: 1.55; }
+  #log div { padding: 2px 0; border-bottom: 1px dashed #1e293b; }
+  #log .t { color: #64748b; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  details.glossary summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #cbd5e1; }
+  details.glossary { margin-top: 16px; }
+  details.glossary p, details.glossary li { line-height: 1.7; font-size: 12.5px; color: #cbd5e1; }
+  details.glossary dt { font-weight: 700; color: #e2e8f0; margin-top: 8px; }
+  details.glossary dd { margin: 2px 0 0 0; color: #94a3b8; font-size: 12.5px; line-height: 1.6; }
+  .legend { font-size: 11.5px; color: #64748b; margin-top: 8px; }
+  .swatch { display:inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -2px; margin-right: 3px; }
+  footer { margin-top: 18px; color: #64748b; font-size: 12px; line-height: 1.7; }
+  @media (max-width: 760px) { :root { --cell: 18px; } .m { grid-template-columns: 104px 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💣 SweepMind 扫雷引擎 <small>Minesweeper Engine · 逻辑推理 + 精确概率 + 最小风险猜测</small></h1>
+    <p class="tag">
+      纯浏览器、零依赖。你可以自己玩，也可以让 <b>SweepMind</b> 提示 / 自动通关；每个格子上都标着它<b>精确的踩雷概率</b>。
+      <a href="../demo/">📺 回放 Demo</a> · <a href="https://github.com/DSM93721/SweepMind-v17">GitHub</a> · <a href="https://github.com/DSM93721/SweepMind-R">研究 / 论文</a>
+    </p>
+  </header>
+
+  <section class="controls">
+    <label>难度
+      <select id="level">
+        <option value="beginner">初级 9×9 · 10 雷</option>
+        <option value="intermediate">中级 16×16 · 40 雷</option>
+        <option value="expert">高级 30×16 · 99 雷</option>
+      </select>
+    </label>
+    <label>首击
+      <select id="firstMode">
+        <option value="zero">3×3 安全区（zero start）</option>
+        <option value="safe">仅首格安全（safe start）</option>
+      </select>
+    </label>
+    <button id="newBtn" class="primary">新游戏</button>
+    <button id="hintBtn">💡 提示</button>
+    <button id="autoBtn">🤖 SweepMind 自动</button>
+    <label><input type="checkbox" id="probChk"> 显示概率 %</label>
+    <label>速度 <input type="range" id="speed" min="0" max="100" value="55" style="width:80px"></label>
+    <span class="spacer"></span>
+    <span class="pill" id="timer">⏱ 0.0 s</span>
+    <span class="pill" id="flagInfo">🚩 0</span>
+  </section>
+
+  <div class="layout">
+    <div class="boardCol">
+      <div class="scroll"><div class="board" id="board"></div></div>
+      <div class="moveInfo" id="hoverInfo"></div>
+      <div class="legend">
+        左键翻开 · 右键插旗 · 中键（或点已翻开的数字）chord · 点数字 =
+        该数字周围旗数 = 数字时一次翻开其余邻格<br>
+        <span class="swatch" style="background:#14532d"></span>概率低 → 安全
+        <span class="swatch" style="background:#a16207;margin-left:8px"></span>中等
+        <span class="swatch" style="background:#b91c1c;margin-left:8px"></span>高 → 危险
+        （开启「显示概率」后格子上的 % 就是踩雷概率）
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h2>📊 当前局面数据 <span class="hint">随局面实时变化</span></h2>
+        <div class="metrics" id="metrics"></div>
+      </div>
+      <div class="card">
+        <h2>🧠 SweepMind 这一步</h2>
+        <div class="reason" id="reason"></div>
+      </div>
+      <div class="card">
+        <h2>📜 行动记录</h2>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <details class="card glossary" open>
+    <summary>📖 术语白话解释 — 这些数字是什么意思？</summary>
+    <dl>
+      <dt>必安全格（safe）</dt>
+      <dd>仅凭已翻开的数字，就能 100% 推出「不是雷」的格子。点它一定安全。</dd>
+      <dt>必雷格（proven mine）</dt>
+      <dd>仅凭已翻开的数字，就能 100% 推出「是雷」的格子。</dd>
+      <dt>一致方案数（denom）</dt>
+      <dd>和当前所有已翻开数字都吻合的布雷方式总数——把还没翻开的格子按剩余雷数摆满的所有可能。
+        例如 <b>2.3×10¹²</b> 表示有 2.3 万亿种摆法；数字越大说明现在越不确定。</dd>
+      <dt>最优格踩雷概率（pmin）</dt>
+      <dd>当前最安全的格子的踩雷概率。<b>8.3%</b> 表示：在所有一致方案里，有 8.3% 的方案这一格是雷。
+        0% = 必安全，100% = 必雷。</dd>
+      <dt>精确后验（exact belief）</dt>
+      <dd>SweepMind 把约束按「连通分量」拆开、逐个精确枚举，再把分量的雷数直方图与自由格组合数卷积，
+        所以即使一致方案数上亿亿（1e104），也能算出每格的<b>精确</b>踩雷概率——不是近似。</dd>
+      <dt>猜测（guess）</dt>
+      <dd>没有必安全格时，选踩雷概率最低的格子点下去。</dd>
+      <dt>兜底（fallback）</dt>
+      <dd>一致方案太大、枚举超过上限（12 万节点）时，用局部约束的平均风险做近似估计并选最小者。</dd>
+      <dt>3BV</dt>
+      <dd>Bechtel's Board Benchmark Value：不用旗、不用 chord 时通关所需的最少左键点击数。数字越小盘越简单。</dd>
+      <dt>chord（中键 / 点数字）</dt>
+      <dd>当一个已翻开数字周围的「旗」数正好等于这个数字时，一次点击翻开它其余所有未翻开的邻格。</dd>
+      <dt>本页的求解器</dt>
+      <dd>浏览器内的 JS 移植版 = <b>逻辑闭包 + ExactBelief 精确边际概率 + 最小概率猜测</b>。
+        完整 V17 求解器在这个核心之上还有 Rust anytime-POMDP 规划（≤8192 小世界）与校准 MLP 兜底。</dd>
+    </dl>
+  </details>
+
+  <footer>
+    规则：点开所有非雷格即获胜；踩到雷即失败。首击安全（3×3 安全区 或 仅首格安全）。
+    <br>SweepMind 是「逻辑约束闭包 + 精确概率 + 最小风险猜测」的混合求解器；本页是其核心的浏览器移植（无后端）。
+    更多见 <a href="https://github.com/DSM93721/SweepMind-v17">SweepMind-v17</a> 与
+    <a href="https://github.com/DSM93721/SweepMind-R">SweepMind-R</a>。
+  </footer>
+</div>
+
+<script src="sweepmind.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SM = window.SweepMind;
+  var LEVELS = {
+    beginner: { rows: 9, cols: 9, mines: 10, label: '初级 9×9 · 10 雷' },
+    intermediate: { rows: 16, cols: 16, mines: 40, label: '中级 16×16 · 40 雷' },
+    expert: { rows: 16, cols: 30, mines: 99, label: '高级 30×16 · 99 雷' }
+  };
+  var boardEl = document.getElementById('board');
+  var levelEl = document.getElementById('level');
+  var firstModeEl = document.getElementById('firstMode');
+  var probChk = document.getElementById('probChk');
+  var timerEl = document.getElementById('timer');
+  var flagInfoEl = document.getElementById('flagInfo');
+  var hoverInfoEl = document.getElementById('hoverInfo');
+  var metricsEl = document.getElementById('metrics');
+  var reasonEl = document.getElementById('reason');
+  var logEl = document.getElementById('log');
+  var speedEl = document.getElementById('speed');
+  var autoBtn = document.getElementById('autoBtn');
+
+  var levelKey = 'beginner';
+  var cfg = LEVELS[levelKey];
+  var game = null, solver = null;
+  var analysis = null;
+  var autoOn = false, autoTimer = null;
+  var hintCells = new Set(), lastCells = new Set();
+  var hoverIdx = -1;
+  var logs = [];
+  var timerStart = null, timerId = null;
+
+  // ---------- formatting helpers ----------
+  function pct(p) {
+    if (p == null || isNaN(p)) return '—';
+    if (p <= 0) return '0%';
+    if (p >= 1) return '100%';
+    if (p < 0.001) return (p * 100).toFixed(2) + '%';
+    if (p < 0.01) return (p * 100).toFixed(1) + '%';
+    return (p * 100).toFixed(0) + '%';
+  }
+  function fmtBig(x) {
+    if (x == null) return '—';
+    if (x < 1e4) return String(Math.round(x));
+    var e = Math.floor(Math.log10(x));
+    var m = x / Math.pow(10, e);
+    var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    var es = String(e).split('').map(function (d) { return sup[+d]; }).join('');
+    return m.toFixed(2) + ' × 10' + es;
+  }
+  function probColor(p) {
+    var t = Math.max(0, Math.min(1, p * 2));       // 0..1 at 0..50%
+    var r = Math.round(20 + t * (200 - 20));
+    var g = Math.round(110 - t * 70);
+    var b = Math.round(40 + t * 20);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function decode(idx) { return [Math.floor(idx / cfg.cols), idx % cfg.cols]; }
+  function el(sel) { return document.querySelector(sel); }
+
+  // ---------- log ----------
+  function log(msg) {
+    var t = timerStart ? ((performance.now() - timerStart) / 1000).toFixed(1) : '0.0';
+    logs.push({ t: t, msg: msg });
+    if (logs.length > 120) logs.shift();
+    renderLog();
+  }
+  function renderLog() {
+    var html = '';
+    for (var i = logs.length - 1; i >= 0; i--) {
+      html += '<div><span class="t">' + logs[i].t + 's</span>' + logs[i].msg + '</div>';
+    }
+    logEl.innerHTML = html;
+  }
+
+  // ---------- new game ----------
+  function newGame() {
+    stopAuto();
+    cfg = LEVELS[levelKey];
+    game = new SM.Game(cfg.rows, cfg.cols, cfg.mines);
+    solver = new SM.SweepMindSolver(cfg.rows, cfg.cols, cfg.mines);
+    analysis = null; hintCells = new Set(); lastCells = new Set(); hoverIdx = -1;
+    logs = []; timerStart = null;
+    log('新游戏：' + cfg.label + '。点击任意格子开始第一击（首击安全）。');
+    analysis = solver.analyze(game.grid); // idle: all hidden, pmin = mines/cells
+    renderAll();
+    updateTimer();
+  }
+
+  // ---------- click handlers ----------
+  function startAt(idx) {
+    var rc = decode(idx);
+    var mode = firstModeEl.value;
+    var res = game.start(rc[0], rc[1], mode);
+    timerStart = performance.now();
+    lastCells = new Set([idx]);
+    hintCells = new Set();
+    var opened = res && res.openedNow != null ? res.openedNow : 0;
+    log('第一击 (' + rc[0] + ', ' + rc[1] + ') → 翻开 ' + opened + ' 格' + (game.state === 'won' ? ' 🎉' : ''));
+    analysis = solver.analyze(game.grid);
+    afterMove();
+  }
+
+  function leftClick(idx) {
+    if (game.state === 'idle') { startAt(idx); return; }
+    if (game.state !== 'playing') return;
+    var v = game.grid[idx];
+    var rc = decode(idx);
+    if (v === -2) {
+      var res = game.reveal(rc[0], rc[1]);
+      lastCells = new Set([idx]); hintCells = new Set();
+      if (res.hitMine) log('💥 你点到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。');
+      else if (res.won) log('🎉 你通关了！');
+      else log('你翻开 (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。');
+      analysis = solver.analyze(game.grid);
+      afterMove();
+    } else if (v > 0) {
+      chordAt(idx);
+    }
+  }
+
+  function chordAt(idx) {
+    if (game.state !== 'playing') return;
+    var rc = decode(idx);
+    var res = game.chord(rc[0], rc[1]);
+    if (!res.ok) return;
+    lastCells = new Set([idx]); hintCells = new Set();
+    if (res.hitMine) log('💥 chord 踩到了雷 (' + rc[0] + ', ' + rc[1] + ') —— 游戏结束。');
+    else if (res.won) log('🎉 通关！');
+    else log('chord (' + rc[0] + ', ' + rc[1] + ') → 新翻开 ' + res.openedNow + ' 格。');
+    analysis = solver.analyze(game.grid);
+    afterMove();
+  }
+
+  function rightClick(idx) {
+    if (game.state === 'idle' || game.state !== 'playing') return;
+    if (game.grid[idx] !== -2) return;
+    game.toggleFlag(decode(idx)[0], decode(idx)[1]);
+    renderAll();
+  }
+
+  function afterMove() {
+    if (game.state !== 'playing') {
+      stopAuto();
+      if (game.state === 'won') log('🎉 通关！用时 ' + elapsed().toFixed(1) + ' s。');
+      else if (game.state === 'lost') log('💥 踩雷 —— 游戏结束。');
+    }
+    renderAll();
+  }
+
+  // ---------- SweepMind automatic ----------
+  function speedDelay() {
+    var v = +speedEl.value / 100;   // 0 slow .. 1 fast
+    return Math.round(650 - v * 590);
+  }
+  function toggleAuto() {
+    if (autoOn) { stopAuto(); return; }
+    if (game.state === 'won' || game.state === 'lost') { newGame(); }
+    if (game.state === 'idle') {
+      // pick a starting cell: centre for zero-start (nice opening), else random-ish
+      var r = Math.floor(cfg.rows / 2), c = Math.floor(cfg.cols / 2);
+      startAt(r * cfg.cols + c);
+    }
+    if (game.state !== 'playing') return;
+    autoOn = true;
+    autoBtn.textContent = '⏸ 暂停自动';
+    autoStep();
+  }
+  function stopAuto() {
+    autoOn = false;
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    autoBtn.textContent = '🤖 SweepMind 自动';
+  }
+  function autoStep() {
+    if (!autoOn || game.state !== 'playing') { stopAuto(); return; }
+    if (!analysis) analysis = solver.analyze(game.grid);
+    var ch = analysis && analysis.chosen;
+    if (!ch) { stopAuto(); return; }
+    var cells = [];
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      cells = ch.cells.filter(function (idx) { return game.grid[idx] === -2; });
+      log((ch.kind === 'safe' ? '🧩 逻辑推理' : '🧮 精确概率') + '：找到 ' + cells.length + ' 个必安全格 → 全部翻开。');
+      for (var k = 0; k < cells.length; k++) {
+        if (game.state !== 'playing') break;
+        var rc = decode(cells[k]);
+        if (game.grid[cells[k]] === -2) game.reveal(rc[0], rc[1]);
+      }
+      lastCells = new Set(cells);
+    } else {
+      var rc2 = decode(ch.cell);
+      var label = ch.kind === 'fallback' ? '兜底风险估计' : '精确概率';
+      var extra = (ch.kind === 'guess' && analysis.denom != null) ? '（一致方案 ' + fmtBig(analysis.denom) + ' 种）' : '';
+      log('🎲 没有必安全格 → 猜 (' + rc2[0] + ', ' + rc2[1] + ')：' + label + ' ' + pct(ch.pmin) + extra);
+      game.reveal(rc2[0], rc2[1]);
+      lastCells = new Set([ch.cell]);
+    }
+    hintCells = new Set();
+    analysis = solver.analyze(game.grid);
+    if (game.state !== 'playing') {
+      stopAuto();
+      if (game.state === 'won') log('🎉 通关！用时 ' + elapsed().toFixed(1) + ' s。');
+      else if (game.state === 'lost') log('💥 踩雷 —— 游戏结束。');
+    }
+    renderAll();
+    if (autoOn && game.state === 'playing') autoTimer = setTimeout(autoStep, speedDelay());
+  }
+
+  // ---------- hint ----------
+  function hint() {
+    if (game.state === 'idle') { log('先点击任意格子开始游戏吧。'); return; }
+    if (game.state !== 'playing') return;
+    analysis = solver.analyze(game.grid);
+    var ch = analysis.chosen;
+    if (!ch) return;
+    hintCells = new Set(ch.cells || [ch.cell]);
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      log('💡 提示：有 ' + ch.cells.length + ' 个必安全格（高亮）。');
+    } else {
+      var rc = decode(ch.cell);
+      log('💡 提示：没有必安全格。最安全的是 (' + rc[0] + ', ' + rc[1] + ')，踩雷概率 ' + pct(ch.pmin) + '。');
+    }
+    renderAll();
+  }
+
+  // ---------- timers ----------
+  function elapsed() {
+    if (!timerStart) return 0;
+    var end = (game.state === 'won' || game.state === 'lost') && game.endedAt != null ? game.endedAt : performance.now();
+    return Math.max(0, (end - timerStart) / 1000);
+  }
+  function updateTimer() {
+    timerEl.textContent = '⏱ ' + elapsed().toFixed(1) + ' s';
+    flagInfoEl.textContent = '🚩 ' + (game ? game.flagCount : 0);
+  }
+
+  // ---------- rendering ----------
+  function kindLabel(k) {
+    return k === 'safe' ? '逻辑推理 → 必安全格'
+      : k === 'exact_safe' ? '精确概率 → 必安全格'
+      : k === 'guess' ? '精确概率 → 猜测'
+      : k === 'fallback' ? '兜底 → 猜测' : k;
+  }
+
+  function renderBoard() {
+    var rows = cfg.rows, cols = cfg.cols;
+    boardEl.style.gridTemplateColumns = 'repeat(' + cols + ', var(--cell))';
+    var showProb = probChk.checked;
+    var a = analysis;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < rows * cols; i++) {
+      var d = document.createElement('div');
+      d.className = 'cell';
+      d.dataset.i = i;
+      var v = game.grid[i];
+      if (v === -2) {
+        d.classList.add('hidden');
+        if (game.flag[i]) {
+          d.classList.add('flagged'); d.textContent = '🚩';
+        } else if (game.state === 'lost' && game.mine[i]) {
+          d.classList.add('mine'); d.textContent = '💣';
+        } else if (showProb && a && a.exact && a.probs && a.probs.has(i)) {
+          var p = a.probs.get(i);
+          d.textContent = pct(p); d.classList.add('prob');
+          d.style.background = probColor(p);
+        }
+      } else if (v === -3) {
+        d.classList.add('exploded'); d.textContent = '💣';
+      } else if (v === 0) {
+        d.classList.add('open0');
+      } else {
+        d.classList.add('open', 'n' + v); d.textContent = String(v);
+      }
+      if (game.state === 'lost' && game.flag[i] && game.grid[i] === -2 && !game.mine[i]) {
+        d.textContent = '✗'; d.classList.add('hidden');
+      }
+      if (lastCells.has(i)) d.classList.add('hl');
+      if (hintCells.has(i)) d.classList.add('hint');
+      frag.appendChild(d);
+    }
+    boardEl.innerHTML = '';
+    boardEl.appendChild(frag);
+  }
+
+  function metricRow(label, value, desc) {
+    return '<div class="m"><div class="lab">' + label + '</div><div class="val">' + value +
+           '</div><div class="desc">' + desc + '</div></div>';
+  }
+
+  function renderMetrics() {
+    var a = (game.state === 'playing') ? analysis : null;
+    var total = cfg.rows * cfg.cols - cfg.mines;
+    var opened = game.opened;
+    var html = '';
+    html += metricRow('剩余雷数', String(cfg.mines - game.flagCount), '总雷数 − 已插旗数。');
+    html += metricRow('已翻开 / 目标', opened + ' / ' + total + ' (' + Math.round(opened / total * 100) + '%)',
+                      '已经翻开的安全格 ÷ 需要翻开的全部安全格。');
+    html += metricRow('必安全格', a ? String(a.safe.length) : '—',
+                      '仅凭已翻开的数字，100% 推出不是雷、可以放心点的格子。');
+    html += metricRow('必雷格', a ? String(a.mines.length) : '—',
+                      '仅凭已翻开数字，100% 推出是雷的格子。');
+    html += metricRow('一致方案数 denom',
+                      a && a.denom != null ? fmtBig(a.denom) : '—',
+                      '和当前所有已翻开数字都吻合的布雷方式总数。越大 = 越不确定。');
+    html += metricRow('最优格踩雷概率 pmin',
+                      a && a.pmin != null ? pct(a.pmin) : '—',
+                      '当前最安全的格子的踩雷概率。0% = 必安全，100% = 必雷。');
+    html += metricRow('3BV', game.threeBV ? String(game.threeBV) : '—',
+                      '无旗无 chord 时通关所需的最少左键点击数（越小越简单）。');
+    html += metricRow('决策类型',
+                      a && a.chosen ? kindLabel(a.chosen.kind) : '—',
+                      'SweepMind 这一步属于：逻辑推进 / 精确概率 / 猜测 / 兜底。');
+    html += metricRow('推理用时', a ? a.ms.toFixed(1) + ' ms' : '—',
+                      'SweepMind 这一步在浏览器里算概率、找安全格所花的时间。');
+    metricsEl.innerHTML = html;
+  }
+
+  function renderReason() {
+    if (game.state === 'idle') {
+      reasonEl.innerHTML = '<p>点击任意格子开始第一击（首击安全）。</p>';
+      return;
+    }
+    if (game.state === 'won') {
+      reasonEl.innerHTML = '<p class="win">🎉 通关！用时 ' + elapsed().toFixed(1) + ' 秒。</p>';
+      return;
+    }
+    if (game.state === 'lost') {
+      reasonEl.innerHTML = '<p class="loss">💥 踩到雷了 —— 游戏结束。</p>' +
+        '<p class="muted">点击「新游戏」再来一局，或开启「SweepMind 自动」看它怎么玩。</p>';
+      return;
+    }
+    var a = analysis;
+    if (!a || a.contradiction) { reasonEl.textContent = '—'; return; }
+    var ch = a.chosen;
+    var html = '';
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      html += '<p><b>' + (ch.kind === 'safe' ? '逻辑推理' : '精确概率') + '</b> → 找到 <b>' + ch.cells.length + '</b> 个必安全格。</p>';
+      html += '<p class="muted">这些格子由已翻开的数字 100% 推出不是雷，点开一定安全。</p>';
+      if (ch.kind === 'safe') {
+        var rc = decode(ch.cells[0]);
+        html += '<p class="muted">例如 (' + rc[0] + ', ' + rc[1] + ')：它的数字和周围已翻开的格子能推出它安全。</p>';
+      }
+    } else {
+      var rc2 = decode(ch.cell);
+      html += '<p><b>没有必安全格 → 猜。</b></p>';
+      html += '<p>选 <b>(' + rc2[0] + ', ' + rc2[1] + ')</b>：踩雷概率 <b>' + pct(ch.pmin) + '</b>。</p>';
+      if (ch.kind === 'guess') {
+        html += '<p class="muted">在所有 <b>' + fmtBig(a.denom) + '</b> 种符合当前数字的布雷方案里，有 ' +
+                pct(ch.pmin) + ' 的方案这一格是雷；这是当前最安全的格子。</p>';
+      } else {
+        html += '<p class="muted">一致方案太多、枚举超过上限 → 用局部约束平均风险做兜底估计。</p>';
+      }
+    }
+    if (a.exact) {
+      html += '<p class="muted">精确后验：' + a.comps + ' 个约束分量 · ' + a.freeCells +
+              ' 个自由格 · 一致方案 ' + fmtBig(a.denom) + ' 种 · 用时 ' + a.ms.toFixed(1) + ' ms</p>';
+    } else {
+      html += '<p class="muted">枚举未成功（' + (a.fallbackReason || 'unavailable') + '）· 用时 ' + a.ms.toFixed(1) + ' ms</p>';
+    }
+    reasonEl.innerHTML = html;
+  }
+
+  function renderHover() {
+    if (hoverIdx < 0 || !game) { hoverInfoEl.textContent = ''; return; }
+    var rc = decode(hoverIdx);
+    var v = game.grid[hoverIdx];
+    var a = analysis;
+    if (v === -2) {
+      if (a && a.exact && a.probs && a.probs.has(hoverIdx)) {
+        hoverInfoEl.textContent = '第 ' + rc[0] + ' 行 第 ' + rc[1] + ' 列 · 踩雷概率 ' +
+          pct(a.probs.get(hoverIdx)) + '（在 ' + fmtBig(a.denom) + ' 种一致方案里）';
+      } else {
+        hoverInfoEl.textContent = '第 ' + rc[0] + ' 行 第 ' + rc[1] + ' 列 · 隐藏格';
+      }
+    } else if (v === -3) {
+      hoverInfoEl.textContent = '第 ' + rc[0] + ' 行 第 ' + rc[1] + ' 列 · 雷';
+    } else if (v === 0) {
+      hoverInfoEl.textContent = '第 ' + rc[0] + ' 行 第 ' + rc[1] + ' 列 · 空的（周围 0 雷）';
+    } else {
+      hoverInfoEl.textContent = '第 ' + rc[0] + ' 行 第 ' + rc[1] + ' 列 · 数字 ' + v + '（周围 ' + v + ' 个雷）';
+    }
+  }
+
+  function renderAll() {
+    renderBoard();
+    renderMetrics();
+    renderReason();
+    renderLog();
+    renderHover();
+    updateTimer();
+  }
+
+  // ---------- bind events ----------
+  boardEl.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    leftClick(+c.dataset.i);
+  });
+  boardEl.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    rightClick(+c.dataset.i);
+  });
+  boardEl.addEventListener('mousedown', function (e) {
+    if (e.button !== 1) return;
+    e.preventDefault();
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    chordAt(+c.dataset.i);
+  });
+  boardEl.addEventListener('mouseover', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    hoverIdx = +c.dataset.i;
+    renderHover();
+  });
+  boardEl.addEventListener('mouseout', function () {
+    hoverIdx = -1;
+    renderHover();
+  });
+
+  levelEl.addEventListener('change', function () { levelKey = levelEl.value; newGame(); });
+  document.getElementById('newBtn').addEventListener('click', newGame);
+  document.getElementById('hintBtn').addEventListener('click', hint);
+  autoBtn.addEventListener('click', toggleAuto);
+  probChk.addEventListener('change', renderBoard);
+
+  setInterval(function () { if (game) updateTimer(); }, 100);
+
+  // ---------- boot ----------
+  newGame();
+})();
+</script>
+</body>
+</html>

@@ -39,7 +39,8 @@
 <body>
 <div class="wrap">
   <h1>SweepMind V17.1 — live replay</h1>
-  <div class="sub">Pre-recorded traces of the real v17.1 solver (exact-probability + anytime-POMDP). No backend needed. NF mode.</div>
+  <div class="sub">Pre-recorded traces of the real v17.1 solver (exact-probability + anytime-POMDP). No backend needed. NF mode.
+    &nbsp; <a href="../play/" style="color:#7dd3fc;font-weight:700">🎮 试玩互动版 Play（游戏引擎 + AI 自动）→</a></div>
   <div class="bar">
     <select id="sel"></select>
     <button id="prev">◀ Prev</button>
@@ -50,7 +51,9 @@
   </div>
   <div class="scroll"><div class="board" id="board"></div></div>
   <div class="info" id="info"></div>
-  <div class="legend">Numbers follow classic Minesweeper colors. Yellow outline = cells touched by the current action.<br>v17.1 · NF mode · recorded by tools/gen_demo_traces.py · <a href="https://github.com/DSM93721/SweepMind-v17" style="color:#93c5fd">github.com/DSM93721/SweepMind-v17</a></div>
+  <div class="legend">Numbers follow classic Minesweeper colors. Yellow outline = cells touched by the current action.<br>
+  <b>pmin</b> = 最小踩雷概率（当前最安全的格子的踩雷概率）· <b>pchosen</b> = 实际选中格的踩雷概率 · <b>denom</b> = 一致方案数（和已翻开数字都吻合的布雷方式总数，越大越不确定）· <b>planner</b> = 该步由 Rust anytime-POMDP 规划器决定<br>
+  v17.1 · NF mode · recorded by tools/gen_demo_traces.py · <a href="https://github.com/DSM93721/SweepMind-v17" style="color:#93c5fd">github.com/DSM93721/SweepMind-v17</a> · <a href="../play/" style="color:#7dd3fc;font-weight:700">🎮 试玩互动版</a></div>
 </div>
 <script src="traces.js"></script>
 <script>
@@ -100,9 +103,10 @@ function render() {
   statusEl.className = "status " + (t.result === "win" ? "win" : "loss");
   var info = "Step " + (step + 1) + " / " + t.steps.length + "  ·  " + s.kind + "  ·  guesses so far: " + guessCount(t, step);
   if (s.kind === "guess" || s.kind === "latent_intuition") {
-    info += "  ·  pmin=" + fmt(s.pmin) + " pchosen=" + fmt(s.pchosen);
-    if (s.denom != null) { info += " denom=" + s.denom; }
-    if (s.dp_used) { info += " (planner)"; }
+    info += "  ·  最小踩雷概率 pmin=" + fmt(s.pmin) + "（" + pctOf(s.pmin) + "）";
+    info += "  ·  选中格 pchosen=" + fmt(s.pchosen) + "（" + pctOf(s.pchosen) + "）";
+    if (s.denom != null) { info += "  ·  一致方案数 denom=" + bigFmt(s.denom); }
+    if (s.dp_used) { info += "  ·  Rust anytime-POMDP 规划器已参与"; }
   }
   if (s.kind === "bomb") { info += "  ·  clicked a mine"; }
   infoEl.textContent = info;
@@ -118,6 +122,15 @@ function guessCount(t, upto) {
 }
 
 function fmt(x) { return (x == null) ? "-" : (Math.round(x * 1000) / 1000); }
+function pctOf(x) { return (x == null) ? "-" : (Math.round(x * 1000) / 10) + "%"; }
+function bigFmt(x) {
+  if (x == null) return "-";
+  if (x < 1e4) return String(Math.round(x));
+  var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+  var sup = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  var es = String(e).split("").map(function (d) { return sup[+d]; }).join("");
+  return m.toFixed(2) + " × 10" + es;
+}
 
 function stopAutoplay() {
   if (timer) { clearInterval(timer); timer = null; document.getElementById("auto").textContent = "▶ Autoplay"; }

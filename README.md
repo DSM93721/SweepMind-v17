@@ -9,6 +9,18 @@
 
 **关键词 / Keywords**：Minesweeper AI · Minesweeper solver · 扫雷 AI · 扫雷求解器 · 扫雷算法 · exact probability · POMDP · anytime planning · constraint satisfaction · game AI · Minesweeper Arbiter · benchmark
 
+## 🎮 立刻玩 / Play now
+
+| 页面 | 说明 |
+|---|---|
+| **[🎮 试玩 · 互动游戏引擎](https://dsm93721.github.io/SweepMind-v17/play/)** | 浏览器里直接玩扫雷：自己玩 / SweepMind 提示 / SweepMind 自动通关 / 每格显示**精确踩雷概率**。右侧面板**随局面实时**显示必安全格、必雷格、一致方案数(denom)、pmin、3BV，并配白话解释。纯前端、零依赖。 |
+| **[📺 回放 · 决策 Demo](https://dsm93721.github.io/SweepMind-v17/demo/)** | V17.1 真实求解器的决策回放（逐步看 pmin / denom / 是否由 planner 决定）。 |
+| **[🏠 页面导航](https://dsm93721.github.io/SweepMind-v17/)** | 两个页面的入口。 |
+
+本地直接打开 `docs/play/index.html`（游戏引擎）或 `docs/demo/index.html`（回放）即可，无需服务器。
+游戏引擎的核心在 `docs/play/sweepmind.js`（`sweep_solver.logic_state` + `v11_belief.ExactBelief` + pmin 猜测的 JS 移植；
+已与 Python `ExactBelief` 逐状态交叉验证到 4e-16，n=200 自动对弈：beginner 98% / interm 84% / expert safe 36% / expert zero 54%）。
+
 
 ## Results（成绩，含决定性同盘对照）
 
@@ -90,6 +102,6 @@ Set-Location <本目录>
 - **What is SweepMind? / 这是什么？** A hybrid **Minesweeper solver**: exact-probability inference + constraint closure + a Rust **anytime-POMDP** endgame planner, with a calibrated MLP fallback. 扫雷 AI 求解器：精确概率 + 约束闭包 + anytime-POMDP 残局规划。
 - **How strong is it? / 多强？** expert_zero **51.0%** (510/1000); expert_safe **35.6%** (356/1000); beginner ≈97.5%, intermediate ≈88.1%, no-guess 100%.
 - **Is it a neural network? / 是神经网络吗？** No — not a single model. The core is exact inference + search; small MLPs are only a calibrated fallback. 不是单一神经网络，核心是精确推理 + 搜索。
-- **How do I reproduce? / 怎么复现？** `python bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf`；or open the [live replay demo](docs/demo/index.html).
+- **How do I reproduce? / 怎么复现？** `python bench\bench.py --corpus expert_rand_safe --boards 1000 --workers 4 --mode nf`；or open the [live replay demo](docs/demo/index.html) / [play interactively](docs/play/index.html).
 - **Where is the research / paper? / 论文与证据在哪？** [SweepMind-R](https://github.com/DSM93721/SweepMind-R)（中英报告 + PAPER + 配对数据）。
 
