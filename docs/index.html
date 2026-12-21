@@ -11,12 +11,12 @@
   h1 { font-size: 26px; margin: 0 0 6px; }
   .sub { color: #94a3b8; font-size: 14px; margin: 0 0 26px; line-height: 1.7; }
   .cards { display: flex; gap: 16px; flex-wrap: wrap; }
-  a.card { flex: 1 1 320px; display: block; text-decoration: none; color: inherit; background: #111827;
+  .card { flex: 1 1 320px; display: block; text-decoration: none; color: inherit; background: #111827;
            border: 1px solid #1e293b; border-radius: 14px; padding: 20px 22px; transition: border-color .15s, transform .15s; }
-  a.card:hover { border-color: #38bdf8; transform: translateY(-2px); }
-  a.card h2 { margin: 0 0 8px; font-size: 18px; }
-  a.card p { color: #94a3b8; font-size: 13px; line-height: 1.7; margin: 0 0 10px; }
-  a.card .go { color: #7dd3fc; font-weight: 700; font-size: 13.5px; }
+  .card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  .card p { color: #94a3b8; font-size: 13px; line-height: 1.7; margin: 0 0 10px; }
+  .card .go { color: #7dd3fc; font-weight: 700; font-size: 13.5px; display: inline-block; margin-right: 14px; }
   .meta { margin-top: 26px; color: #64748b; font-size: 12.5px; line-height: 1.8; }
   .meta a { color: #7dd3fc; }
   .tag { display:inline-block; background:#1e293b; border-radius:999px; padding:2px 9px; font-size:11.5px; color:#94a3b8; margin-right:6px; }
@@ -29,13 +29,14 @@
     下面两个页面都是纯浏览器、零依赖，直接开就能用。</p>
 
   <div class="cards">
-    <a class="card" href="./play/">
+    <div class="card">
       <h2>🎮 试玩 · Play</h2>
       <p>浏览器里的完整扫雷游戏引擎 + SweepMind AI：可以自己玩、点「提示」看最优步、让 SweepMind 自动通关；
         每个隐藏格都标着<b>精确踩雷概率</b>，右侧面板把必安全格、必雷格、一致方案数（denom）、pmin、
         3BV 等数值<b>随局面实时更新</b>，并配白话解释。支持 <b>◀ 上一步 / 下一步 ▶ 复盘</b>与「第 N 步」决策记录。</p>
-      <span class="go">→ 打开互动游戏引擎</span>
-    </a>
+      <a class="go" href="./play/">→ 打开互动游戏引擎（中文）</a>
+      <a class="go" href="./play/index_en.html">🌐 English version →</a>
+    </div>
     <a class="card" href="./demo/">
       <h2>📺 回放 · Replay</h2>
       <p>V17.1 真实求解器的决策回放（已录制的多局 trace）：一步步看它如何推理，
@@ -47,6 +48,8 @@
   <p class="meta">
     <span class="tag">模型代码</span><a href="https://github.com/DSM93721/SweepMind-v17">github.com/DSM93721/SweepMind-v17</a>
     &nbsp;·&nbsp; <span class="tag">研究 / 论文 / 证据</span><a href="https://github.com/DSM93721/SweepMind-R">github.com/DSM93721/SweepMind-R</a>
+    <br><span class="tag">Release notes</span><a href="https://github.com/DSM93721/SweepMind-v17/blob/main/docs/RELEASE_v17.1.md">中文</a>
+    &nbsp;·&nbsp; <a href="https://github.com/DSM93721/SweepMind-v17/blob/main/docs/RELEASE_v17.1_en.md">English</a>
     <br>本页的互动版是 v17 核心的 JS 移植（逻辑闭包 + ExactBelief 精确概率 + pmin 猜测）；
     完整 v17 求解器在这个核心之上还有 Rust anytime-POMDP 规划（≤8192 小世界）与校准 MLP 兜底。
   </p>

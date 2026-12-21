@@ -1,6 +1,8 @@
 # Release v17.1 — frozen V17 + reproducibility fix + docs/CI refresh
 
-> 🎮 **在线试玩 / Play in browser**：<https://dsm93721.github.io/SweepMind-v17/play/> · 📺 **回放 demo**：<https://dsm93721.github.io/SweepMind-v17/demo/> · 🏠 **入口页**：<https://dsm93721.github.io/SweepMind-v17/>
+> 🎮 **在线试玩 / Play in browser**：<https://dsm93721.github.io/SweepMind-v17/play/>（🌐 English：<https://dsm93721.github.io/SweepMind-v17/play/index_en.html>）· 📺 **回放 demo**：<https://dsm93721.github.io/SweepMind-v17/demo/> · 🏠 **入口页**：<https://dsm93721.github.io/SweepMind-v17/>
+>
+> 🌐 **English version of this release note**: [RELEASE_v17.1_en.md](RELEASE_v17.1_en.md)
 >
 > 中文说明在文末。
 
@@ -71,7 +73,7 @@ Fresh held-out validation (10,000 boards per set, planner restored): expert_safe
 
 ## 2026-12-21 更新：可玩的扫雷引擎（`docs/play/`）—— 实时数值 + 白话解释 + 上一步/下一步复盘
 
-**在线（GitHub Pages，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>**
+**在线（GitHub Pages，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>** · 🌐 英文版：<https://dsm93721.github.io/SweepMind-v17/play/index_en.html>（页头有 中文 / English 切换）
 本地直接打开 `docs/play/index.html` 即可（核心在 `docs/play/sweepmind.js`，纯前端、零依赖、无后端）。
 
 ### 是什么

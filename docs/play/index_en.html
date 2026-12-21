@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweepMind — Minesweeper Engine</title>
+<style>
+  :root { --cell: 22px; --ok:#4ade80; --bad:#f87171; --muted:#94a3b8; --line:#1e293b; --panel:#0b1220; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Arial, sans-serif;
+         background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  a { color: #7dd3fc; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 18px 40px; }
+  header h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: .2px; }
+  header h1 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .tag { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; background:#111827;
+              border:1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .controls label { display:inline-flex; align-items:center; gap:5px; color:#cbd5e1; font-size:13px; }
+  select, button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px;
+                   padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  select:hover, button:hover { background: #334155; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #1d4ed8; border-color: #2563eb; }
+  button.primary:hover { background: #2563eb; }
+  .spacer { flex: 1; }
+  .pill { background:#111827; border:1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+  .layout { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .boardCol { flex: 0 0 auto; max-width: 750px; min-width: 0; }
+  .side { flex: 1 1 340px; min-width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #111827; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; color: #cbd5e1; font-weight: 700; letter-spacing: .3px; }
+  .card h2 .hint { font-weight: 400; color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+  .scroll { overflow: auto; border: 1px solid #1e293b; border-radius: 8px; padding: 8px; background: #0b1220; }
+  .board { display: grid; gap: 2px; background: #0b1220; padding: 2px; width: max-content; }
+  .cell { width: var(--cell); height: var(--cell); display: flex; align-items: center; justify-content: center;
+          font-size: 12px; font-weight: 700; user-select: none; cursor: pointer; border-radius: 3px; line-height: 1; }
+  .hidden { background: #5b6b82; }
+  .hidden:hover { background: #7c8ca3; }
+  .open0 { background: #1f2937; cursor: default; }
+  .open { background: #1f2937; cursor: pointer; }
+  .n1 { color:#60a5fa; } .n2 { color:#4ade80; } .n3 { color:#f87171; } .n4 { color:#818cf8; }
+  .n5 { color:#f59e0b; } .n6 { color:#2dd4bf; } .n7 { color:#e5e7eb; } .n8 { color:#9ca3af; }
+  .flagged { background: #b45309; }
+  .exploded { background: #dc2626; }
+  .mine { background: #7f1d1d; }
+  .prob { font-size: 9.5px; font-weight: 700; color: #fff; }
+  .hl { outline: 2px solid #fbbf24; outline-offset: -2px; z-index: 1; }
+  .hint { box-shadow: inset 0 0 0 2px #38bdf8; }
+  .moveInfo { margin-top: 8px; font-size: 12.5px; color: #cbd5e1; min-height: 18px; }
+  .metrics { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .m { display: grid; grid-template-columns: 140px 1fr; gap: 2px 8px; padding: 5px 0; border-bottom: 1px dashed #1e293b; }
+  .m:last-child { border-bottom: 0; }
+  .m .lab { color: #94a3b8; font-size: 12px; }
+  .m .val { font-weight: 700; font-size: 13px; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+  .m .desc { grid-column: 2; color: #64748b; font-size: 11px; line-height: 1.45; }
+  .reason p { margin: 4px 0; line-height: 1.6; }
+  .reason .muted, .muted { color: #94a3b8; font-size: 12px; }
+  .reason b { color: #fff; }
+  .win { color: var(--ok); font-weight: 700; }
+  .loss { color: var(--bad); font-weight: 700; }
+  #log { max-height: 230px; overflow: auto; font-size: 12.5px; line-height: 1.55; }
+  #log div { padding: 2px 0; border-bottom: 1px dashed #1e293b; }
+  #log .t { color: #64748b; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  #log .step { display:inline-block; background:#1d4ed8; color:#dbeafe; border-radius:4px; padding:0 5px; margin-right:5px; font-size:10.5px; font-weight:700; }
+  #stepInfo.review { color:#fbbf24; border-color:#a16207; }
+  details.glossary summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #cbd5e1; }
+  details.glossary { margin-top: 16px; }
+  details.glossary p, details.glossary li { line-height: 1.7; font-size: 12.5px; color: #cbd5e1; }
+  details.glossary dt { font-weight: 700; color: #e2e8f0; margin-top: 8px; }
+  details.glossary dd { margin: 2px 0 0 0; color: #94a3b8; font-size: 12.5px; line-height: 1.6; }
+  .legend { font-size: 11.5px; color: #64748b; margin-top: 8px; }
+  .swatch { display:inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -2px; margin-right: 3px; }
+  footer { margin-top: 18px; color: #64748b; font-size: 12px; line-height: 1.7; }
+  @media (max-width: 760px) { :root { --cell: 18px; } .m { grid-template-columns: 104px 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💣 SweepMind Minesweeper Engine <small>constraint logic + exact probability + minimum-risk guessing</small></h1>
+    <p class="tag">
+      Runs entirely in your browser, zero dependencies. Play yourself, ask <b>SweepMind</b> for a hint, or let it auto-play; every hidden cell can show its <b>exact mine probability</b>.
+      <a href="../demo/">📺 Replay demo</a> · <a href="https://github.com/DSM93721/SweepMind-v17">GitHub</a> · <a href="https://github.com/DSM93721/SweepMind-R">Research / paper</a> · 🌐 <a href="./index.html">中文</a>
+    </p>
+  </header>
+
+  <section class="controls">
+    <label>Level
+      <select id="level">
+        <option value="beginner">Beginner 9×9 · 10 mines</option>
+        <option value="intermediate">Intermediate 16×16 · 40 mines</option>
+        <option value="expert">Expert 30×16 · 99 mines</option>
+      </select>
+    </label>
+    <label>First click
+      <select id="firstMode">
+        <option value="zero">3×3 safe zone (zero start)</option>
+        <option value="safe">First cell only (safe start)</option>
+      </select>
+    </label>
+    <button id="newBtn" class="primary">New game</button>
+    <button id="undoBtn" title="Previous step (review)">◀ Back</button>
+    <button id="redoBtn" title="Next step (review)">Next ▶</button>
+    <button id="latestBtn" title="Jump to the latest step">⏭ Latest</button>
+    <button id="hintBtn">💡 Hint</button>
+    <button id="autoBtn">🤖 Auto-play</button>
+    <label><input type="checkbox" id="probChk"> Show odds %</label>
+    <label>Speed <input type="range" id="speed" min="0" max="100" value="55" style="width:80px"></label>
+    <span class="spacer"></span>
+    <span class="pill" id="stepInfo">Step 0</span>
+    <span class="pill" id="timer">⏱ 0.0 s</span>
+    <span class="pill" id="flagInfo">🚩 0</span>
+  </section>
+
+  <div class="layout">
+    <div class="boardCol">
+      <div class="scroll"><div class="board" id="board"></div></div>
+      <div class="moveInfo" id="hoverInfo"></div>
+      <div class="legend">
+        Left-click: reveal · Right-click: flag · Middle-click (or click a revealed number): chord · Clicking a number =
+        when adjacent flags = the number, opens all its remaining neighbours<br>
+        <span class="swatch" style="background:#14532d"></span>low odds → safe
+        <span class="swatch" style="background:#a16207;margin-left:8px"></span>medium
+        <span class="swatch" style="background:#b91c1c;margin-left:8px"></span>high → danger
+        (with "Show odds %" on, the % on a cell is its exact mine probability)<br>
+        Review: <b>◀ Back</b> / <b>Next ▶</b> (arrow keys ← →) step through the history; <b>⏭ Latest</b> returns to the live game; every action-log entry is tagged "Step N".
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h2>📊 Live position data <span class="hint">updates with every move</span></h2>
+        <div class="metrics" id="metrics"></div>
+      </div>
+      <div class="card">
+        <h2>🧠 SweepMind's move</h2>
+        <div class="reason" id="reason"></div>
+      </div>
+      <div class="card">
+        <h2>📜 Action log</h2>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <details class="card glossary" open>
+    <summary>📖 Plain-language glossary — what do these numbers mean?</summary>
+    <dl>
+      <dt>Safe cell (safe)</dt>
+      <dd>A cell that is 100% proven not to be a mine by the revealed numbers alone. Clicking it is always safe.</dd>
+      <dt>Proven mine</dt>
+      <dd>A cell that is 100% proven to be a mine by the revealed numbers alone.</dd>
+      <dt>Consistent worlds (denom)</dt>
+      <dd>All mine placements consistent with every revealed number — every way to fill the unrevealed cells with the remaining mines.
+        For example <b>2.3×10¹²</b> means 2.3 trillion possible layouts; bigger = less certain.</dd>
+      <dt>Best-cell mine probability (pmin)</dt>
+      <dd>The mine probability of the safest cell right now. <b>8.3%</b> means: among all consistent worlds, 8.3% of them have a mine in this cell.
+        0% = certainly safe, 100% = certainly a mine.</dd>
+      <dt>Exact belief</dt>
+      <dd>SweepMind splits constraints into connected components, enumerates each one exactly, then convolves the components' mine-count histograms with the free-cell combinations.
+        So even with 1e104 consistent worlds, it still computes each cell's <b>exact</b> mine probability — not an approximation.</dd>
+      <dt>Guess</dt>
+      <dd>When there is no safe cell, click the cell with the lowest mine probability.</dd>
+      <dt>Fallback</dt>
+      <dd>When the consistent worlds are too many and enumeration hits the cap (120k nodes), estimate risk by averaging local constraints and pick the minimum.</dd>
+      <dt>3BV</dt>
+      <dd>Bechtel's Board Benchmark Value: the minimum number of left-clicks needed to clear the board without using flags or chords. Smaller = easier.</dd>
+      <dt>chord (middle-click / click a number)</dt>
+      <dd>When the number of flags around a revealed number equals the number itself, one click reveals all its other unrevealed neighbours.</dd>
+      <dt>The solver on this page</dt>
+      <dd>Browser JS port = <b>constraint closure + ExactBelief exact marginals + minimum-probability guessing</b>.
+        The full V17 solver adds a Rust anytime-POMDP planner (≤8192 small worlds) and a calibrated MLP fallback on top of this core.</dd>
+    </dl>
+  </details>
+
+  <footer>
+    Rules: open every non-mine cell to win; hitting a mine loses. The first click is safe (3×3 safe zone or first cell only).
+    <br>SweepMind is a hybrid solver: constraint closure + exact probability + minimum-risk guessing. This page is a browser port of its core (no backend).
+    More: <a href="https://github.com/DSM93721/SweepMind-v17">SweepMind-v17</a> and
+    <a href="https://github.com/DSM93721/SweepMind-R">SweepMind-R</a>。
+  </footer>
+</div>
+
+<script src="sweepmind.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SM = window.SweepMind;
+  var LEVELS = {
+    beginner: { rows: 9, cols: 9, mines: 10, label: 'Beginner 9×9 · 10 mines' },
+    intermediate: { rows: 16, cols: 16, mines: 40, label: 'Intermediate 16×16 · 40 mines' },
+    expert: { rows: 16, cols: 30, mines: 99, label: 'Expert 30×16 · 99 mines' }
+  };
+  var boardEl = document.getElementById('board');
+  var levelEl = document.getElementById('level');
+  var firstModeEl = document.getElementById('firstMode');
+  var probChk = document.getElementById('probChk');
+  var timerEl = document.getElementById('timer');
+  var flagInfoEl = document.getElementById('flagInfo');
+  var hoverInfoEl = document.getElementById('hoverInfo');
+  var metricsEl = document.getElementById('metrics');
+  var reasonEl = document.getElementById('reason');
+  var logEl = document.getElementById('log');
+  var speedEl = document.getElementById('speed');
+  var autoBtn = document.getElementById('autoBtn');
+
+  var levelKey = 'beginner';
+  var cfg = LEVELS[levelKey];
+  var game = null, solver = null;
+  var analysis = null;
+  var autoOn = false, autoTimer = null;
+  var hintCells = new Set(), lastCells = new Set();
+  var hoverIdx = -1;
+  var logs = [];
+  var timerStart = null, timerId = null;
+  var history = [], histPos = 0;   // review history: one snapshot per action
+  var stepInfoEl = document.getElementById('stepInfo');
+  var undoBtn = document.getElementById('undoBtn');
+  var redoBtn = document.getElementById('redoBtn');
+
+  // ---------- formatting helpers ----------
+  function pct(p) {
+    if (p == null || isNaN(p)) return '—';
+    if (p <= 0) return '0%';
+    if (p >= 1) return '100%';
+    if (p < 0.001) return (p * 100).toFixed(2) + '%';
+    if (p < 0.01) return (p * 100).toFixed(1) + '%';
+    return (p * 100).toFixed(0) + '%';
+  }
+  function fmtBig(x) {
+    if (x == null) return '—';
+    if (x < 1e4) return String(Math.round(x));
+    var e = Math.floor(Math.log10(x));
+    var m = x / Math.pow(10, e);
+    var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    var es = String(e).split('').map(function (d) { return sup[+d]; }).join('');
+    return m.toFixed(2) + ' × 10' + es;
+  }
+  function probColor(p) {
+    var t = Math.max(0, Math.min(1, p * 2));       // 0..1 at 0..50%
+    var r = Math.round(20 + t * (200 - 20));
+    var g = Math.round(110 - t * 70);
+    var b = Math.round(40 + t * 20);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function decode(idx) { return [Math.floor(idx / cfg.cols), idx % cfg.cols]; }
+  function el(sel) { return document.querySelector(sel); }
+
+  // ---------- log ----------
+  function log(msg, step) {
+    var t = timerStart ? ((performance.now() - timerStart) / 1000).toFixed(1) : '0.0';
+    logs.push({ t: t, step: (step == null ? null : step), msg: msg });
+    if (logs.length > 200) logs.shift();
+    renderLog();
+  }
+  function renderLog() {
+    var html = '';
+    for (var i = logs.length - 1; i >= 0; i--) {
+      var l = logs[i];
+      var stepTag = (l.step != null) ? '<span class="step">Step ' + l.step + '</span>' : '';
+      html += '<div>' + stepTag + '<span class="t">' + l.t + 's</span>' + l.msg + '</div>';
+    }
+    logEl.innerHTML = html;
+  }
+
+  // ---------- history (undo / redo / review) ----------
+  function snapGame() {
+    return {
+      grid: Int8Array.from(game.grid),
+      mine: Uint8Array.from(game.mine),
+      adj: Int8Array.from(game.adj),
+      flag: Uint8Array.from(game.flag),
+      state: game.state, opened: game.opened,
+      startedAt: game.startedAt, endedAt: game.endedAt,
+      exposedMine: game.exposedMine, threeBV: game.threeBV,
+      flagCount: game.flagCount, firstMode: game.firstMode,
+      elapsed: elapsed(),
+      lastCells: Array.from(lastCells), hintCells: Array.from(hintCells)
+    };
+  }
+  function restoreSnap(s) {
+    game.grid = Int8Array.from(s.grid);
+    game.mine = Uint8Array.from(s.mine);
+    game.adj = Int8Array.from(s.adj);
+    game.flag = Uint8Array.from(s.flag);
+    game.state = s.state; game.opened = s.opened;
+    game.startedAt = s.startedAt; game.endedAt = s.endedAt;
+    game.exposedMine = s.exposedMine; game.threeBV = s.threeBV;
+    game.flagCount = s.flagCount; game.firstMode = s.firstMode;
+    lastCells = new Set(s.lastCells || []);
+    hintCells = new Set(s.hintCells || []);
+    analysis = solver.analyze(game.grid);
+  }
+  function pushHistory() {
+    history = history.slice(0, histPos + 1);
+    history.push(snapGame());
+    histPos = history.length - 1;
+  }
+  function inReview() { return histPos < history.length - 1; }
+  function gotoLatest() {
+    histPos = history.length - 1;
+    restoreSnap(history[histPos]);
+    resumeClockFromLatest();
+    renderAll();
+  }
+  // When returning from review to the latest step, resume the clock from the latest snapshot's time — review time is not counted.
+  function resumeClockFromLatest() {
+    var last = history[history.length - 1];
+    if (last && last.elapsed != null && timerStart != null && game.state === 'playing') {
+      timerStart = performance.now() - last.elapsed * 1000;
+    }
+  }
+  function undoStep() {
+    if (histPos <= 0) { log('Already at the beginning (Step 0).', 0); return; }
+    stopAuto();
+    histPos--;
+    restoreSnap(history[histPos]);
+    renderAll();
+  }
+  function redoStep() {
+    if (histPos >= history.length - 1) { log('Already at the latest step.', histPos); return; }
+    stopAuto();
+    histPos++;
+    restoreSnap(history[histPos]);
+    if (!inReview()) resumeClockFromLatest();
+    renderAll();
+  }
+
+  // ---------- new game ----------
+  function newGame() {
+    stopAuto();
+    cfg = LEVELS[levelKey];
+    game = new SM.Game(cfg.rows, cfg.cols, cfg.mines);
+    solver = new SM.SweepMindSolver(cfg.rows, cfg.cols, cfg.mines);
+    analysis = null; hintCells = new Set(); lastCells = new Set(); hoverIdx = -1;
+    logs = []; timerStart = null;
+    history = []; histPos = 0;
+    log('New game: ' + cfg.label + '. Click any cell to make the safe first move.');
+    analysis = solver.analyze(game.grid); // idle: all hidden, pmin = mines/cells
+    history = [snapGame()]; histPos = 0;
+    renderAll();
+    updateTimer();
+  }
+
+  // ---------- click handlers ----------
+  function startAt(idx) {
+    var rc = decode(idx);
+    var mode = firstModeEl.value;
+    var res = game.start(rc[0], rc[1], mode);
+    timerStart = performance.now();
+    lastCells = new Set([idx]);
+    hintCells = new Set();
+    var opened = res && res.openedNow != null ? res.openedNow : 0;
+    analysis = solver.analyze(game.grid);
+    pushHistory();
+    log('First click (' + rc[0] + ', ' + rc[1] + ') → opened ' + opened + ' cells' + (game.state === 'won' ? ' 🎉' : ''), histPos);
+    afterMove();
+  }
+
+  function leftClick(idx) {
+    if (inReview()) { log('Review mode: step ' + histPos + ' / ' + (history.length - 1) + '. Press "⏭ Latest" to continue playing.', histPos); return; }
+    if (game.state === 'idle') { startAt(idx); return; }
+    if (game.state !== 'playing') return;
+    var v = game.grid[idx];
+    var rc = decode(idx);
+    if (v === -2) {
+      var res = game.reveal(rc[0], rc[1]);
+      lastCells = new Set([idx]); hintCells = new Set();
+      analysis = solver.analyze(game.grid);
+      pushHistory();
+      if (res.hitMine) log('💥 You hit a mine at (' + rc[0] + ', ' + rc[1] + ') — game over.', histPos);
+      else if (res.won) log('🎉 You cleared the board!', histPos);
+      else log('You opened (' + rc[0] + ', ' + rc[1] + ') → ' + res.openedNow + ' new cells.', histPos);
+      afterMove();
+    } else if (v > 0) {
+      chordAt(idx);
+    }
+  }
+
+  function chordAt(idx) {
+    if (inReview()) return;
+    if (game.state !== 'playing') return;
+    var rc = decode(idx);
+    var res = game.chord(rc[0], rc[1]);
+    if (!res.ok) return;
+    lastCells = new Set([idx]); hintCells = new Set();
+    analysis = solver.analyze(game.grid);
+    pushHistory();
+    if (res.hitMine) log('💥 chord hit a mine at (' + rc[0] + ', ' + rc[1] + ') — game over.', histPos);
+    else if (res.won) log('🎉 Cleared!', histPos);
+    else log('chord (' + rc[0] + ', ' + rc[1] + ') → ' + res.openedNow + ' new cells.', histPos);
+    afterMove();
+  }
+
+  function rightClick(idx) {
+    if (inReview()) return;
+    if (game.state === 'idle' || game.state !== 'playing') return;
+    if (game.grid[idx] !== -2) return;
+    var rc = decode(idx);
+    game.toggleFlag(rc[0], rc[1]);
+    pushHistory();
+    log((game.flag[idx] ? '🚩 Flag' : '🚩 Unflag') + ' at (' + rc[0] + ', ' + rc[1] + ').', histPos);
+    renderAll();
+  }
+
+  function afterMove() {
+    if (game.state !== 'playing') {
+      stopAuto();
+      if (game.state === 'won') log('🎉 Cleared! Time ' + elapsed().toFixed(1) + ' s.', histPos);
+      else if (game.state === 'lost') log('💥 Hit a mine — game over.', histPos);
+    }
+    renderAll();
+  }
+
+  // ---------- SweepMind automatic ----------
+  function speedDelay() {
+    var v = +speedEl.value / 100;   // 0 slow .. 1 fast
+    return Math.round(650 - v * 590);
+  }
+  function toggleAuto() {
+    if (autoOn) { stopAuto(); return; }
+    if (inReview()) gotoLatest();
+    if (game.state === 'won' || game.state === 'lost') { newGame(); }
+    if (game.state === 'idle') {
+      // pick a starting cell: centre for zero-start (nice opening), else random-ish
+      var r = Math.floor(cfg.rows / 2), c = Math.floor(cfg.cols / 2);
+      startAt(r * cfg.cols + c);
+    }
+    if (game.state !== 'playing') return;
+    autoOn = true;
+    autoBtn.textContent = '⏸ Pause auto';
+    autoStep();
+  }
+  function stopAuto() {
+    autoOn = false;
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    autoBtn.textContent = '🤖 Auto-play';
+  }
+  function autoStep() {
+    if (!autoOn || game.state !== 'playing') { stopAuto(); return; }
+    if (!analysis) analysis = solver.analyze(game.grid);
+    var ch = analysis && analysis.chosen;
+    if (!ch) { stopAuto(); return; }
+    var msg = '';
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      var cells = ch.cells.filter(function (idx) { return game.grid[idx] === -2; });
+      msg = (ch.kind === 'safe' ? '🧩 Logic' : '🧮 Exact probability') + ': found ' + cells.length + ' safe cells → opening all.';
+      for (var k = 0; k < cells.length; k++) {
+        if (game.state !== 'playing') break;
+        var rc = decode(cells[k]);
+        if (game.grid[cells[k]] === -2) game.reveal(rc[0], rc[1]);
+      }
+      lastCells = new Set(cells);
+    } else {
+      var rc2 = decode(ch.cell);
+      var label = ch.kind === 'fallback' ? 'fallback risk estimate' : 'exact probability';
+      var extra = (ch.kind === 'guess' && analysis.denom != null) ? ' (consistent worlds: ' + fmtBig(analysis.denom) + ')' : '';
+      msg = '🎲 No safe cell → guess (' + rc2[0] + ', ' + rc2[1] + '): ' + label + ' ' + pct(ch.pmin) + extra;
+      game.reveal(rc2[0], rc2[1]);
+      lastCells = new Set([ch.cell]);
+    }
+    hintCells = new Set();
+    analysis = solver.analyze(game.grid);
+    pushHistory();
+    log(msg, histPos);
+    afterMove();
+    if (autoOn && game.state === 'playing') autoTimer = setTimeout(autoStep, speedDelay());
+  }
+
+  // ---------- hint ----------
+  function hint() {
+    if (inReview()) gotoLatest();
+    if (game.state === 'idle') { log('Click any cell to start the game first.'); return; }
+    if (game.state !== 'playing') return;
+    analysis = solver.analyze(game.grid);
+    var ch = analysis.chosen;
+    if (!ch) return;
+    hintCells = new Set(ch.cells || [ch.cell]);
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      log('💡 Hint: ' + ch.cells.length + ' safe cells (highlighted).', histPos);
+    } else {
+      var rc = decode(ch.cell);
+      log('💡 Hint: no safe cell. Safest is (' + rc[0] + ', ' + rc[1] + ') with mine probability ' + pct(ch.pmin) + '.', histPos);
+    }
+    renderAll();
+  }
+
+  // ---------- timers ----------
+  function elapsed() {
+    // While reviewing a snapshot the clock is frozen at that step; only the latest step ticks, and review time is not counted.
+    if (inReview() && history[histPos] && history[histPos].elapsed != null) return history[histPos].elapsed;
+    if (!timerStart) return 0;
+    if (game.state === 'won' || game.state === 'lost') {
+      var last = history[history.length - 1];
+      if (last && last.elapsed != null) return last.elapsed;
+    }
+    return Math.max(0, (performance.now() - timerStart) / 1000);
+  }
+  function updateTimer() {
+    timerEl.textContent = '⏱ ' + elapsed().toFixed(1) + ' s';
+    flagInfoEl.textContent = '🚩 ' + (game ? game.flagCount : 0);
+  }
+  function updateStepInfo() {
+    if (!stepInfoEl) return;
+    if (inReview()) {
+      stepInfoEl.textContent = 'Review ' + histPos + ' / ' + (history.length - 1);
+      stepInfoEl.classList.add('review');
+    } else {
+      stepInfoEl.textContent = 'Step ' + histPos;
+      stepInfoEl.classList.remove('review');
+    }
+    if (undoBtn) undoBtn.disabled = histPos <= 0;
+    if (redoBtn) redoBtn.disabled = histPos >= history.length - 1;
+  }
+
+  // ---------- rendering ----------
+  function kindLabel(k) {
+    return k === 'safe' ? 'logic → safe cell'
+      : k === 'exact_safe' ? 'exact probability → safe cell'
+      : k === 'guess' ? 'exact probability → guess'
+      : k === 'fallback' ? 'fallback → guess' : k;
+  }
+
+  function renderBoard() {
+    var rows = cfg.rows, cols = cfg.cols;
+    boardEl.style.gridTemplateColumns = 'repeat(' + cols + ', var(--cell))';
+    var showProb = probChk.checked;
+    var a = analysis;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < rows * cols; i++) {
+      var d = document.createElement('div');
+      d.className = 'cell';
+      d.dataset.i = i;
+      var v = game.grid[i];
+      if (v === -2) {
+        d.classList.add('hidden');
+        if (game.flag[i]) {
+          d.classList.add('flagged'); d.textContent = '🚩';
+        } else if (game.state === 'lost' && game.mine[i]) {
+          d.classList.add('mine'); d.textContent = '💣';
+        } else if (showProb && a && a.exact && a.probs && a.probs.has(i)) {
+          var p = a.probs.get(i);
+          d.textContent = pct(p); d.classList.add('prob');
+          d.style.background = probColor(p);
+        }
+      } else if (v === -3) {
+        d.classList.add('exploded'); d.textContent = '💣';
+      } else if (v === 0) {
+        d.classList.add('open0');
+      } else {
+        d.classList.add('open', 'n' + v); d.textContent = String(v);
+      }
+      if (game.state === 'lost' && game.flag[i] && game.grid[i] === -2 && !game.mine[i]) {
+        d.textContent = '✗'; d.classList.add('hidden');
+      }
+      if (lastCells.has(i)) d.classList.add('hl');
+      if (hintCells.has(i)) d.classList.add('hint');
+      frag.appendChild(d);
+    }
+    boardEl.innerHTML = '';
+    boardEl.appendChild(frag);
+  }
+
+  function metricRow(label, value, desc) {
+    return '<div class="m"><div class="lab">' + label + '</div><div class="val">' + value +
+           '</div><div class="desc">' + desc + '</div></div>';
+  }
+
+  function renderMetrics() {
+    var a = (game.state === 'playing') ? analysis : null;
+    var total = cfg.rows * cfg.cols - cfg.mines;
+    var opened = game.opened;
+    var html = '';
+    html += metricRow('Mines left', String(cfg.mines - game.flagCount), 'Total mines − flags placed.');
+    html += metricRow('Revealed / target', opened + ' / ' + total + ' (' + Math.round(opened / total * 100) + '%)',
+                      'Safe cells revealed ÷ all safe cells that must be revealed.');
+    html += metricRow('Safe cells', a ? String(a.safe.length) : '—',
+                      'Cells 100% proven not to be mines from the revealed numbers — safe to click.');
+    html += metricRow('Proven mines', a ? String(a.mines.length) : '—',
+                      'Cells 100% proven to be mines from the revealed numbers.');
+    html += metricRow('Consistent worlds denom',
+                      a && a.denom != null ? fmtBig(a.denom) : '—',
+                      'Mine placements consistent with every revealed number. Bigger = less certain.');
+    html += metricRow('Best-cell mine prob. pmin',
+                      a && a.pmin != null ? pct(a.pmin) : '—',
+                      'Mine probability of the safest cell. 0% = certainly safe, 100% = certainly a mine.');
+    html += metricRow('3BV', game.threeBV ? String(game.threeBV) : '—',
+                      'Minimum left-clicks to clear without flags or chords (smaller = easier).');
+    html += metricRow('Decision type',
+                      a && a.chosen ? kindLabel(a.chosen.kind) : '—',
+                      'What SweepMind is doing now: logic / exact probability / guess / fallback.');
+    html += metricRow('Inference time', a ? a.ms.toFixed(1) + ' ms' : '—',
+                      'Time SweepMind spent in your browser computing probabilities and finding safe cells.');
+    metricsEl.innerHTML = html;
+  }
+
+  function renderReason() {
+    if (game.state === 'idle') {
+      reasonEl.innerHTML = '<p>Click any cell to make the safe first move.</p>';
+      return;
+    }
+    if (game.state === 'won') {
+      reasonEl.innerHTML = '<p class="win">🎉 Cleared! Time ' + elapsed().toFixed(1) + ' s.</p>';
+      return;
+    }
+    if (game.state === 'lost') {
+      reasonEl.innerHTML = '<p class="loss">💥 Hit a mine — game over.</p>' +
+        '<p class="muted">Press "New game" to play again, or turn on "Auto-play" to watch SweepMind play.</p>';
+      return;
+    }
+    var a = analysis;
+    if (!a || a.contradiction) { reasonEl.textContent = '—'; return; }
+    var ch = a.chosen;
+    var html = '';
+    if (ch.kind === 'safe' || ch.kind === 'exact_safe') {
+      html += '<p><b>' + (ch.kind === 'safe' ? 'Logic' : 'Exact probability') + '</b> → found <b>' + ch.cells.length + '</b> safe cells.</p>';
+      html += '<p class="muted">These cells are 100% proven not to be mines by the revealed numbers — clicking them is always safe.</p>';
+      if (ch.kind === 'safe') {
+        var rc = decode(ch.cells[0]);
+        html += '<p class="muted">For example (' + rc[0] + ', ' + rc[1] + '): the surrounding revealed numbers prove it is safe.</p>';
+      }
+    } else {
+      var rc2 = decode(ch.cell);
+      html += '<p><b>No safe cell → guess.</b></p>';
+      html += '<p>Pick <b>(' + rc2[0] + ', ' + rc2[1] + ')</b>: mine probability <b>' + pct(ch.pmin) + '</b>.</p>';
+      if (ch.kind === 'guess') {
+        html += '<p class="muted">Among all <b>' + fmtBig(a.denom) + '</b> mine placements consistent with the numbers, ' +
+                pct(ch.pmin) + ' of them have a mine in this cell; it is the safest cell right now.</p>';
+      } else {
+        html += '<p class="muted">Too many consistent worlds — enumeration hit the cap → fallback risk estimate from local constraints.</p>';
+      }
+    }
+    if (a.exact) {
+      html += '<p class="muted">Exact belief: ' + a.comps + ' constraint components · ' + a.freeCells +
+              ' free cells · ' + fmtBig(a.denom) + ' consistent worlds · ' + a.ms.toFixed(1) + ' ms</p>';
+    } else {
+      html += '<p class="muted">Enumeration failed (' + (a.fallbackReason || 'unavailable') + ') · ' + a.ms.toFixed(1) + ' ms</p>';
+    }
+    reasonEl.innerHTML = html;
+  }
+
+  function renderHover() {
+    if (hoverIdx < 0 || !game) { hoverInfoEl.textContent = ''; return; }
+    var rc = decode(hoverIdx);
+    var v = game.grid[hoverIdx];
+    var a = analysis;
+    if (v === -2) {
+      if (a && a.exact && a.probs && a.probs.has(hoverIdx)) {
+        hoverInfoEl.textContent = 'Row ' + rc[0] + ', col ' + rc[1] + ' · mine probability ' +
+          pct(a.probs.get(hoverIdx)) + ' (among ' + fmtBig(a.denom) + ' consistent worlds)';
+      } else {
+        hoverInfoEl.textContent = 'Row ' + rc[0] + ', col ' + rc[1] + ' · hidden cell';
+      }
+    } else if (v === -3) {
+      hoverInfoEl.textContent = 'Row ' + rc[0] + ', col ' + rc[1] + ' · mine';
+    } else if (v === 0) {
+      hoverInfoEl.textContent = 'Row ' + rc[0] + ', col ' + rc[1] + ' · empty (0 mines around)';
+    } else {
+      hoverInfoEl.textContent = 'Row ' + rc[0] + ', col ' + rc[1] + ' · number ' + v + ' (' + v + ' mines around)';
+    }
+  }
+
+  function renderAll() {
+    renderBoard();
+    renderMetrics();
+    renderReason();
+    renderLog();
+    renderHover();
+    updateTimer();
+    updateStepInfo();
+  }
+
+  // ---------- bind events ----------
+  boardEl.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    leftClick(+c.dataset.i);
+  });
+  boardEl.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    rightClick(+c.dataset.i);
+  });
+  boardEl.addEventListener('mousedown', function (e) {
+    if (e.button !== 1) return;
+    e.preventDefault();
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    chordAt(+c.dataset.i);
+  });
+  boardEl.addEventListener('mouseover', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    hoverIdx = +c.dataset.i;
+    renderHover();
+  });
+  boardEl.addEventListener('mouseout', function () {
+    hoverIdx = -1;
+    renderHover();
+  });
+
+  levelEl.addEventListener('change', function () { levelKey = levelEl.value; newGame(); });
+  document.getElementById('newBtn').addEventListener('click', newGame);
+  document.getElementById('hintBtn').addEventListener('click', hint);
+  autoBtn.addEventListener('click', toggleAuto);
+  probChk.addEventListener('change', renderBoard);
+  undoBtn.addEventListener('click', undoStep);
+  redoBtn.addEventListener('click', redoStep);
+  document.getElementById('latestBtn').addEventListener('click', gotoLatest);
+  window.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowLeft') { undoStep(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { redoStep(); e.preventDefault(); }
+  });
+
+  setInterval(function () { if (game) updateTimer(); }, 100);
+
+  // ---------- boot ----------
+  newGame();
+})();
+</script>
+</body>
+</html>

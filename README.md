@@ -1,6 +1,6 @@
 # SweepMind — Minesweeper AI Solver (V17, frozen) · 扫雷 AI 求解器
 
-**🎮 在线试玩（浏览器直接玩，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>** · 📺 [回放 Demo](https://dsm93721.github.io/SweepMind-v17/demo/) · 🧠 [研究 / 论文](https://github.com/DSM93721/SweepMind-R)
+**🎮 在线试玩（浏览器直接玩，零安装）：<https://dsm93721.github.io/SweepMind-v17/play/>** · 🌐 [English](https://dsm93721.github.io/SweepMind-v17/play/index_en.html) · 📺 [回放 Demo](https://dsm93721.github.io/SweepMind-v17/demo/) · 🧠 [研究 / 论文](https://github.com/DSM93721/SweepMind-R)
 
 > **English** — SweepMind V17 is a hybrid **Minesweeper** solver built on **exact-probability**
 > inference, **constraint** closure, and a Rust **anytime-POMDP** endgame planner, verified against
@@ -22,6 +22,9 @@
 本地直接打开 `docs/play/index.html`（游戏引擎）或 `docs/demo/index.html`（回放）即可，无需服务器。
 游戏引擎的核心在 `docs/play/sweepmind.js`（`sweep_solver.logic_state` + `v11_belief.ExactBelief` + pmin 猜测的 JS 移植；
 已与 Python `ExactBelief` 逐状态交叉验证到 4e-16，n=200 自动对弈：beginner 98% / interm 84% / expert safe 36% / expert zero 54%）。
+
+🌐 **English version of the play page**：<https://dsm93721.github.io/SweepMind-v17/play/index_en.html>（页头 🌐 中文 / English 可切换；本地为 `docs/play/index_en.html`）。
+📄 **Release notes**：[docs/RELEASE_v17.1.md](docs/RELEASE_v17.1.md) · [English](docs/RELEASE_v17.1_en.md)
 
 
 ## Results（成绩，含决定性同盘对照）
